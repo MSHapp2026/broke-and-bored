@@ -1,0 +1,63 @@
+// Real-cost helpers: parse prices from text and estimate the extras people forget.
+
+export const clean = s => String(s || '')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;|&lsquo;/g, "'")
+  .replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&ndash;|&mdash;/g, '-').replace(/&[a-z]+;/g, ' ')
+  .replace(/([a-z.!?])([A-Z])/g, '$1 $2')
+  .replace(/\s+/g, ' ').trim();
+
+const num = s => Math.round(parseFloat(s) * 100) / 100;
+
+// Reads a free-text description and returns { p, note, est }.
+// p = ticket price per person in dollars, est = true when we guessed.
+export function parsePrice(text, { defaultFree = false } = {}) {
+  const t = clean(text);
+  if (/suggested donation[^$]{0,40}\$(\d+(?:\.\d\d)?)/i.test(t) || /pay[- ]what[- ]you[- ](?:wish|can)/i.test(t)) {
+    const m = t.match(/\$(\d+(?:\.\d\d)?)/);
+    return { p: 0, note: m ? `Suggested donation $${m[1]}, optional` : 'Pay what you wish', est: false };
+  }
+  const labelled = t.match(/(?:admission|tickets?|ticket prices? (?:start at|from)|cost|fee|price)[^$.]{0,40}\$(\d+(?:\.\d\d)?)/i);
+  if (labelled) return { p: num(labelled[1]), note: '', est: false };
+  if (/\bfree\b/i.test(t)) return { p: 0, note: '', est: false };
+  const any = t.match(/\$(\d+(?:\.\d\d)?)/);
+  if (any) return { p: num(any[1]), note: 'Price read from the description', est: true };
+  if (defaultFree) return { p: 0, note: '', est: false };
+  return { p: null, note: 'Price not listed', est: true };
+}
+
+// Ticketing service fees: NYC ticket sellers typically add about 20–30% of face value.
+export function estimateFees(p, source) {
+  if (!p) return 0;
+  if (source === 'ticketmaster') return Math.max(3, Math.round(p * 0.25 * 100) / 100);
+  return 0;
+}
+
+// Typical cost to park near an evening event, per car. Rough NYC averages, labelled as estimates in the app.
+const PARK = { Manhattan: 25, Brooklyn: 12, Queens: 8, Bronx: 8, 'Staten Island': 0 };
+export const parkingFor = borough => PARK[borough] ?? 10;
+
+// Venues that are known for a drink or food minimum.
+export function minimumFor(text, category) {
+  const t = clean(text);
+  const m = t.match(/(one|two|1|2)[- ]drink minimum/i);
+  if (m) return /two|2/i.test(m[1]) ? 16 : 8;
+  const fm = t.match(/(?:food|drink|food and drink|food & drink)[^$.]{0,20}minimum[^$.]{0,20}\$(\d+)/i) || t.match(/\$(\d+)[^.]{0,20}minimum/i);
+  if (fm) return num(fm[1]);
+  if (category === 'Comedy') return 8; // most NYC comedy clubs have a minimum
+  return 0;
+}
+
+export const boroughFromParkId = id => ({ M: 'Manhattan', B: 'Brooklyn', Q: 'Queens', X: 'Bronx', R: 'Staten Island' })[String(id || '').trim()[0]] || null;
+
+// Rough borough lookup from coordinates when a source gives none.
+export function boroughFromPoint(lat, lng) {
+  if (lat < 40.65 && lng < -74.03) return 'Staten Island';
+  if (lat > 40.80 && lng > -73.93) return 'Bronx';
+  if (lat > 40.875) return 'Bronx';
+  if (lng < -73.958 && lat > 40.70) return 'Manhattan';
+  if (lat > 40.73 && lng > -73.958 && lng < -73.93 && lat < 40.80) return 'Manhattan';
+  if (lng > -73.86 || (lat > 40.74 && lng > -73.96)) return 'Queens';
+  return 'Brooklyn';
+}
