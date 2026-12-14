@@ -1,5 +1,5 @@
 {
-  "name": "out-for-ten-pipeline",
+  "name": "broke-and-bored-pipeline",
   "private": true,
   "type": "module",
   "description": "Pulls NYC events, estimates the real cost of each, and writes data/events.json for the app.",

@@ -1,4 +1,4 @@
-# Out for ten: NYC events pipeline
+# Broke & Bored: NYC events pipeline
 
 Pulls New York City events, estimates what each one really costs, and writes the files the app reads:
 

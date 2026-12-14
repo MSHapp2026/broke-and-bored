@@ -1,4 +1,4 @@
-# Out for ten
+# Broke & Bored
 
 Find New York City events you can actually afford. Enter a budget, a zip code, when you're free and how many people are going, and the app shows nearby events whose real total cost (ticket, fees, drink minimums and parking) fits.
 
