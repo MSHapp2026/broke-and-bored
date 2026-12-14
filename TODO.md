@@ -12,6 +12,7 @@ Status as of Dec 14, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ✅ | 3.1 Name | **Broke & Bored.** No app or trademark conflicts found. Out for Ten ruled out (sounds like the Outta-ten app). |
 | ✅ | Rename | App, code and READMEs say Broke & Bored. |
 | ✅ | 10. Privacy policy and support pages | Drafted at `privacy.html` and `support.html`. Fill in [YOUR NAME OR COMPANY] and [DATE OF LAUNCH]. Not legal advice: have someone review if you form a company. |
+| ✅ | 9. Icon and colors | **Bored coin** on Tomato & Lemon. Exported in `brand/icon/`: App Store 1024, Google Play 512, Android adaptive layers, web icons. Source and export script: `brand/scripts/icon.mjs`. In the app header, browser tab and iPhone home screen. |
 | ✅ | 11–13. Store listing kit | `store/LISTING.md`: name, subtitle, keywords, description, categories, App Privacy and Data safety answers, age rating, screenshot plan, review notes. |
 
 ## Waiting on you
@@ -22,7 +23,6 @@ Status as of Dec 14, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com, add the Consumer Key as repo secret `TICKETMASTER_API_KEY`. | Free |
 | ⏳ | 3.2 Domains | Buy **brokeandbored.app** and **brokebored.com** (Cloudflare, Porkbun or Namecheap). | About $25–35/yr |
 | ⏳ | Social handles | Grab @brokeandbored on Instagram and TikTok if free. | Free |
-| ⏳ | 9. Icon and colors | Pick an icon (A ticket, B pocket, C monogram, D bored coin) and a color direction (1, 2, 3) on the options canvas. Recommended: **D + 1**. | Free |
 | ⏳ | 4. Account type | Individual (fastest) or company (needs an LLC and a free D-U-N-S number, 1–2 weeks). | |
 | ⏳ | 5. Apple Developer Program | developer.apple.com/programs | $99/yr |
 | ⏳ | 6. Google Play Console | play.google.com/console. Line up 12 testers for the required 14-day closed test. | $25 once |
@@ -35,9 +35,8 @@ Status as of Dec 14, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ⬜ | Push code, turn on daily refresh, publish site | 1. GitHub |
 | ⬜ | Test Ticketmaster source, tune prices | 2. Key |
 | ⬜ | Connect domains, set up support@ email forwarding | 3.2 Domains |
-| ⬜ | Final icon (1024×1024 and all sizes) and apply colors | 9. Your pick |
-| ⬜ | 8. Native apps with Capacitor: location, add to calendar, home-screen icon | 9. Your pick, then 7 |
-| ⬜ | 12. Screenshots and Google feature graphic | 9. Your pick |
+| ⬜ | 8. Native apps with Capacitor: location, add to calendar | Can start now; testing on a phone needs 7 |
+| ⬜ | 12. Screenshots and Google feature graphic | Can start now |
 | ⬜ | 14. Tax and banking | Only if you charge money |
 | ⬜ | 15. Beta: TestFlight and Google closed test | 5, 6, 8 |
 | ⬜ | 16. Submit for review | 15 |

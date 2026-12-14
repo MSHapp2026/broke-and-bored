@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><g transform="translate(512 512) scale(0.6) translate(-512 -484)">
+<clipPath id="hat"><path d="M440 300L628 62L700 350Z"/></clipPath>
+<ellipse cx="530" cy="902" rx="262" ry="44" fill="#e2401d"/>
+<path d="M440 300L628 62L700 350Z" fill="#1b1320"/>
+<g clip-path="url(#hat)" stroke="#ffe14d" stroke-width="30">
+<path d="M467 215L711 262"/><path d="M537 149L675 175"/>
+</g>
+<circle cx="628" cy="62" r="44" fill="#ffe14d"/>
+<circle cx="512" cy="604" r="300" fill="#e3b810"/>
+<circle cx="512" cy="580" r="300" fill="#ffe14d"/>
+<circle cx="512" cy="580" r="240" fill="none" stroke="#f2c919" stroke-width="16"/>
+<path d="M253 511A268 268 0 0 1 399 337" fill="none" stroke="#fff6b8" stroke-width="22" stroke-linecap="round"/>
+<path d="M340 540H460M564 540H684" stroke="#1b1320" stroke-width="28" stroke-linecap="round"/>
+<path d="M352 540a48 48 0 0 0 96 0zM576 540a48 48 0 0 0 96 0z" fill="#1b1320"/>
+<path d="M462 702L566 690" stroke="#1b1320" stroke-width="28" stroke-linecap="round"/></g></svg>
