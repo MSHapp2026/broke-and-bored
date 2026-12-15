@@ -42,3 +42,9 @@ Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ⬜ | Release signing: Android upload key, iPhone certificates | 5, 6 |
 | ⬜ | 15. Beta: TestFlight and Google closed test | 5, 6 |
 | ⬜ | 16. Submit for review | 15 |
+
+## Later: making money (after launch)
+
+| # | Item | Notes |
+|---|---|---|
+| ⬜ | Affiliate ticket links | **Plan:** earn a commission when someone buys tickets through the app's "Get tickets" button. The app already sends people to ticket pages, so the change is adding the affiliate tracking to those links. **Ticketmaster:** affiliate program (runs through an affiliate network such as Impact). Apply once the app is live with some users, since they review traffic. Check that its terms allow use inside an app alongside the Discovery API. **Eventbrite:** check its current partner or affiliate options, and whether events can be pulled in at all (its public event search API was shut down years ago). **Rules to follow:** say plainly that the app may earn from ticket links (FTC disclosure, in the app and the store text); update the privacy policy to mention partner links; prices shown must stay the same with or without the affiliate link. **Apple and Google:** allowed, because the tickets are for real-world events, so no in-app payment rules apply. **Money:** paid by the affiliate network, which asks for a tax form (W-9) and bank details, not the app stores. |
