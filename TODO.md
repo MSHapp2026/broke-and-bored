@@ -13,6 +13,7 @@ Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ✅ | Rename | App, code and READMEs say Broke & Bored. |
 | ✅ | 10. Privacy policy and support pages | Drafted at `privacy.html` and `support.html`. Fill in [YOUR NAME OR COMPANY] and [DATE OF LAUNCH]. Not legal advice: have someone review if you form a company. |
 | ✅ | 9. Icon and colors | **Bored coin** on Tomato & Lemon. Exported in `brand/icon/`: App Store 1024, Google Play 512, Android adaptive layers, web icons. Source and export script: `brand/scripts/icon.mjs`. In the app header, browser tab and iPhone home screen. |
+| ✅ | 4. Account type | **Individual** for now (decided Dec 15). Your legal name shows as the seller. Form an LLC later if the app makes money; Apple can convert, Google needs a new account and an app transfer. |
 | ✅ | Friday reminder | Opt-in setting in the phone apps: every Friday at 4 PM, "54 free things near 11211 this weekend". Scheduled on the phone itself (no server, nothing collected, store privacy answers unchanged). Tapping it opens this weekend's list. |
 | ✅ | 8. Native apps (first build) | Capacitor 9 iPhone and Android projects. Use my location, add to calendar (phone's own calendar screen), ticket pages in an in-app browser, coin icon and splash in every size, permission texts. Android test APK built and checked. iPhone build not tested yet: needs a Mac or the `apps.yml` workflow on GitHub. |
 | ✅ | 12. Screenshots and feature graphic | 5 iPhone (1320 × 2868) and 5 Android (1080 × 1920) screenshots in `store/screenshots/`, Google feature graphic `store/feature-graphic.png`. Built from the real app by `brand/scripts/screenshots.mjs`. |
@@ -26,7 +27,6 @@ Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com, add the Consumer Key as repo secret `TICKETMASTER_API_KEY`. | Free |
 | ⏳ | 3.2 Domains | Buy **brokeandbored.app** and **brokebored.com** (Cloudflare, Porkbun or Namecheap). | About $25–35/yr |
 | ⏳ | Social handles | Grab @brokeandbored on Instagram and TikTok if free. | Free |
-| ⏳ | 4. Account type | Individual (fastest) or company (needs an LLC and a free D-U-N-S number, 1–2 weeks). | |
 | ⏳ | 5. Apple Developer Program | developer.apple.com/programs | $99/yr |
 | ⏳ | 6. Google Play Console | play.google.com/console. Line up 12 testers for the required 14-day closed test. | $25 once |
 | ⏳ | 7. Mac or cloud builds | Tell Claude whether you have a Mac with Xcode. If not, use a cloud build service such as Codemagic. | Free tier possible |
