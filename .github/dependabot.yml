@@ -1,0 +1,14 @@
+# Dependabot checks once a month whether the GitHub Actions building blocks used in
+# .github/workflows are out of date. When one is, it opens a pull request with the fix:
+# check that its checks pass, then click "Merge pull request".
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Update workflow actions"
