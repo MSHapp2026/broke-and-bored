@@ -1,0 +1,25 @@
+{
+  "appId": "app.brokeandbored",
+  "appName": "Broke & Bored",
+  "webDir": "www",
+  "backgroundColor": "#ff5a36",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ff5a36"
+  },
+  "android": {
+    "backgroundColor": "#ff5a36"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2500,
+      "launchAutoHide": true,
+      "backgroundColor": "#ff5a36",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "overlaysWebView": true
+    }
+  }
+}

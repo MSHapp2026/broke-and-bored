@@ -67,5 +67,10 @@ await png(full, 180, 'apple-touch-icon.png');
 await png(full, 192, 'icon-192.png');
 await png(full, 512, 'icon-512.png');
 await png(full, 32, 'favicon-32.png');
+// Launch screen: the coin, small and centered on tomato (2732 px covers every device).
+const splash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732" width="2732" height="2732"><rect width="2732" height="2732" fill="${C.tomato}"/><g transform="translate(1366 1366) scale(0.62) translate(-512 -484)">${art}</g></svg>`;
+await p.setViewportSize({ width: 2732, height: 2732 });
+await p.setContent(`<html><body style="margin:0">${splash}</body></html>`);
+await p.screenshot({ path: new URL('splash.png', out).pathname, clip: { x: 0, y: 0, width: 2732, height: 2732 } });
 await b.close();
 console.log('Icons written to brand/icon/');
