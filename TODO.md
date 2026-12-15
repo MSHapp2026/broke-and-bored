@@ -8,12 +8,13 @@ Status as of Dec 14, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 |---|---|---|
 | ✅ | Market research | No app is built around "enter your budget, see what fits, all costs included". Closest: Eventbrite and Shindig (price filters), The Skint and forfree.nyc (NYC free event lists), YourNightOut (budget-based night plans). |
 | ✅ | Prototype | Working app with budget, zip code, dates, party size, fees, minimums, parking, saved events. |
-| ✅ | Real NYC event data | Daily pipeline: NYC Parks (about 300 events a week, mostly free) plus prices, fee estimates and NYC zip code distances. |
+| ✅ | Real NYC event data | Daily pipeline: NYC Parks (about 300 events a week, mostly free) and year-round farmers markets (about 35 a week) plus prices, fee estimates and NYC zip code distances. |
 | ✅ | 3.1 Name | **Broke & Bored.** No app or trademark conflicts found. Out for Ten ruled out (sounds like the Outta-ten app). |
 | ✅ | Rename | App, code and READMEs say Broke & Bored. |
 | ✅ | 10. Privacy policy and support pages | Drafted at `privacy.html` and `support.html`. Fill in [YOUR NAME OR COMPANY] and [DATE OF LAUNCH]. Not legal advice: have someone review if you form a company. |
 | ✅ | 9. Icon and colors | **Bored coin** on Tomato & Lemon. Exported in `brand/icon/`: App Store 1024, Google Play 512, Android adaptive layers, web icons. Source and export script: `brand/scripts/icon.mjs`. In the app header, browser tab and iPhone home screen. |
 | ✅ | 8. Native apps (first build) | Capacitor 9 iPhone and Android projects. Use my location, add to calendar (phone's own calendar screen), ticket pages in an in-app browser, coin icon and splash in every size, permission texts. Android test APK built and checked. iPhone build not tested yet: needs a Mac or the `apps.yml` workflow on GitHub. |
+| ✅ | 12. Screenshots and feature graphic | 5 iPhone (1320 × 2868) and 5 Android (1080 × 1920) screenshots in `store/screenshots/`, Google feature graphic `store/feature-graphic.png`. Built from the real app by `brand/scripts/screenshots.mjs`. |
 | ✅ | 11–13. Store listing kit | `store/LISTING.md`: name, subtitle, keywords, description, categories, App Privacy and Data safety answers, age rating, screenshot plan, review notes. |
 
 ## Waiting on you
@@ -36,7 +37,6 @@ Status as of Dec 14, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ⬜ | Push code, turn on daily refresh, publish site | 1. GitHub |
 | ⬜ | Test Ticketmaster source, tune prices | 2. Key |
 | ⬜ | Connect domains, set up support@ email forwarding | 3.2 Domains |
-| ⬜ | 12. Screenshots and Google feature graphic | Can start now |
 | ⬜ | 14. Tax and banking | Only if you charge money |
 | ⬜ | Test the iPhone build | 1. GitHub (cloud build) or 7. Mac |
 | ⬜ | Release signing: Android upload key, iPhone certificates | 5, 6 |

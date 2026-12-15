@@ -2,7 +2,7 @@
 
 Draft text and answers for App Store Connect and Google Play Console. Copy each block into the field it names. Items in [BRACKETS] need your details.
 
-This describes the launch version. Two features it mentions are not built yet: **your current location** and **add to calendar** (both part of the native app build, item 8). Remove them from the text if they don't ship.
+This describes the launch version. Every feature it mentions is built, including your current location and add to calendar.
 
 ## Names and short text
 
@@ -40,7 +40,7 @@ WHAT YOU GET
 • Hundreds of free events: park tours, fitness classes, holiday markets, kids' programs, concerts and more
 
 WHERE THE EVENTS COME FROM
-NYC Parks public events and Ticketmaster concerts, comedy, theater and sports, refreshed every morning. All five boroughs are covered.
+NYC Parks public events, year-round farmers markets and Ticketmaster concerts, comedy, theater and sports, refreshed every morning. All five boroughs are covered.
 
 PRIVATE BY DESIGN
 No account, no ads, no tracking. Your settings and saved events stay on your phone.
@@ -122,7 +122,7 @@ Expect **Apple 13+** and **Google "Teen"** because of the alcohol references. If
 4. **"Bring your friends"** Totals for 3 people.
 5. **"Save it for the weekend"** The Saved list.
 
-These get made after the icon and color direction are chosen, so the screenshots match the final look.
+Done: `store/screenshots/ios/` (1320 × 2868) and `store/screenshots/android/` (1080 × 1920), plus `store/feature-graphic.png`. Upload them in order 1 to 5. They are real captures of the app with real events; rebuild them any time with `node brand/scripts/screenshots.mjs` (dates in them come from the data on the day you run it).
 
 ## Review notes for Apple (App Review Information)
 

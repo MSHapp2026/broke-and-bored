@@ -29,6 +29,7 @@ Behind a corporate or cloud proxy, add `NODE_USE_ENV_PROXY=1` so Node's fetch us
 | Source | Cost | What it adds |
 |---|---|---|
 | NYC Parks public events (NYC Open Data `w3wp-dpdi`) | Free, no key | About 450 events over 14 days: fitness, tours, arts, kids, nature. Mostly free. |
+| NYC Farmers Markets (NYC Open Data `8vwk-6iz2`) | Free, no key | Year-round greenmarkets and farm stands on the days they're open: about 35 a week. Free to browse; most take SNAP/EBT. Uses the latest year in the dataset. |
 | Ticketmaster Discovery API | Free key, 5,000 calls a day | Concerts, comedy, theater, sports. The build uses about 7–35 calls. |
 
 To add a source, write `sources/<name>.mjs` that returns events in the shape below and add it to `SOURCES` in `build.mjs`.

@@ -3,8 +3,9 @@
 import { writeFile } from 'node:fs/promises';
 import { fetchNycParks } from './sources/nycparks.mjs';
 import { fetchTicketmaster } from './sources/ticketmaster.mjs';
+import { fetchFarmers } from './sources/farmers.mjs';
 
-const SOURCES = [['NYC Parks', fetchNycParks], ['Ticketmaster', fetchTicketmaster]];
+const SOURCES = [['NYC Parks', fetchNycParks], ['NYC Farmers Markets', fetchFarmers], ['Ticketmaster', fetchTicketmaster]];
 const DAYS = 8; // today plus the next 7
 
 const all = [], counts = {};
