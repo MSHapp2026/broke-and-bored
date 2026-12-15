@@ -31,7 +31,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # Apple-chip (arm64) Macs are often over capacity on GitHub
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
