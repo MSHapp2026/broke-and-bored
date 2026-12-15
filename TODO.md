@@ -1,6 +1,6 @@
 # Broke & Bored: launch checklist
 
-Status as of Dec 14, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you · ⬜ not started
+Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you · ⬜ not started
 
 ## Done
 
@@ -15,13 +15,14 @@ Status as of Dec 14, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ✅ | 9. Icon and colors | **Bored coin** on Tomato & Lemon. Exported in `brand/icon/`: App Store 1024, Google Play 512, Android adaptive layers, web icons. Source and export script: `brand/scripts/icon.mjs`. In the app header, browser tab and iPhone home screen. |
 | ✅ | 8. Native apps (first build) | Capacitor 9 iPhone and Android projects. Use my location, add to calendar (phone's own calendar screen), ticket pages in an in-app browser, coin icon and splash in every size, permission texts. Android test APK built and checked. iPhone build not tested yet: needs a Mac or the `apps.yml` workflow on GitHub. |
 | ✅ | 12. Screenshots and feature graphic | 5 iPhone (1320 × 2868) and 5 Android (1080 × 1920) screenshots in `store/screenshots/`, Google feature graphic `store/feature-graphic.png`. Built from the real app by `brand/scripts/screenshots.mjs`. |
+| ✅ | 1. GitHub | Repo **MSHapp2026/broke-and-bored** (public), two-factor sign-in on, Pages on, About box filled in. Code pushed; daily refresh and website live at https://mshapp2026.github.io/broke-and-bored/. Android build passes on GitHub. Dependabot checks workflow versions monthly. |
 | ✅ | 11–13. Store listing kit | `store/LISTING.md`: name, subtitle, keywords, description, categories, App Privacy and Data safety answers, age rating, screenshot plan, review notes. |
 
 ## Waiting on you
 
 | # | Item | What to do | Cost |
 |---|---|---|---|
-| ⏳ | 1. GitHub | Connect GitHub at claude.ai/connect-github, create an empty repo named `broke-and-bored`, tell Claude its name. Then Settings > Pages > Source > GitHub Actions. | Free |
+| ⏳ | GitHub security settings | Settings > Advanced Security: turn on **Dependabot alerts** and **Dependabot security updates**. | Free |
 | ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com, add the Consumer Key as repo secret `TICKETMASTER_API_KEY`. | Free |
 | ⏳ | 3.2 Domains | Buy **brokeandbored.app** and **brokebored.com** (Cloudflare, Porkbun or Namecheap). | About $25–35/yr |
 | ⏳ | Social handles | Grab @brokeandbored on Instagram and TikTok if free. | Free |
@@ -34,11 +35,10 @@ Status as of Dec 14, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 
 | # | Item | Blocked on |
 |---|---|---|
-| ⬜ | Push code, turn on daily refresh, publish site | 1. GitHub |
 | ⬜ | Test Ticketmaster source, tune prices | 2. Key |
 | ⬜ | Connect domains, set up support@ email forwarding | 3.2 Domains |
 | ⬜ | 14. Tax and banking | Only if you charge money |
-| ⬜ | Test the iPhone build | 1. GitHub (cloud build) or 7. Mac |
+| 🟡 | Test the iPhone build | Waiting for GitHub to give the new account a Mac machine. Fallback: Codemagic. |
 | ⬜ | Release signing: Android upload key, iPhone certificates | 5, 6 |
 | ⬜ | 15. Beta: TestFlight and Google closed test | 5, 6 |
 | ⬜ | 16. Submit for review | 15 |

@@ -5,8 +5,9 @@ on:
   schedule:
     - cron: "13 10 * * *"   # 10:13 UTC = 5:13 AM New York (6:13 AM in summer)
   workflow_dispatch:         # lets you run it by hand from the Actions tab
-  push:
+  push:                      # republish when the app, its pages or the pipeline change
     branches: [main]
+    paths: ["index.html", "privacy.html", "support.html", "brand/icon/**", "pipeline/**", ".github/workflows/refresh.yml"]
 
 permissions:
   contents: write
@@ -42,7 +43,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || git commit -m "Refresh NYC events $(date -u +%F)"
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh NYC events $(date -u +%F)"
+          git pull --rebase   # in case something else landed on main while this ran
           git push
 
       - name: Collect site files

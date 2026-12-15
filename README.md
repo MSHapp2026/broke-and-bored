@@ -15,11 +15,17 @@ Find New York City events you can actually afford. Enter a budget, a zip code, w
 | `.github/workflows/refresh.yml` | Runs the pipeline every morning and publishes the app to GitHub Pages |
 | `.github/workflows/apps.yml` | Builds the Android test app and checks the iPhone app compiles |
 
-## Setup on GitHub
+## Live site
 
-1. Settings > Pages > Source: choose **GitHub Actions**.
-2. Optional: add a `TICKETMASTER_API_KEY` secret under Settings > Secrets and variables > Actions to include concerts, comedy, theater and sports.
-3. Actions > Refresh events > **Run workflow** to publish the first time. After that it runs every morning.
+https://mshapp2026.github.io/broke-and-bored/ (moves to brokeandbored.app once the domain is connected)
+
+## How it runs on GitHub
+
+- **Refresh events** runs every morning at 5:13 AM New York time (6:13 in summer): it pulls new events, saves them to `data/` and republishes the site. It also runs when the app, its pages or the pipeline change, and by hand from Actions > Refresh events > **Run workflow**.
+- **Build apps** builds the Android test app (download it from the run's Artifacts) and checks the iPhone app compiles. It runs when app files change, or by hand.
+- **Dependabot** checks monthly whether the workflows' building blocks are out of date and opens a pull request when they are.
+
+Settings already in place: Pages source is GitHub Actions. To add concerts, comedy, theater and sports, add a `TICKETMASTER_API_KEY` secret under Settings > Secrets and variables > Actions.
 
 ## Run locally
 
@@ -40,4 +46,4 @@ npm run android   # open in Android Studio
 npm run ios       # open in Xcode (Mac only)
 ```
 
-The phone apps load fresh events from https://brokeandbored.app/data/ and fall back to the copy bundled at build time when offline or before the site is live.
+The phone apps load fresh events from the live site's `data/` folder and fall back to the copy bundled at build time when offline or before the site is live.
