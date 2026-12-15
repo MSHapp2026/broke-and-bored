@@ -126,6 +126,11 @@ main{padding-block:24px 48px}
     <label class="tog"><input type="checkbox" id="drive"> I'm driving (add parking)</label>
     <label class="tog"><input type="checkbox" id="mins" checked> Include drink or food minimums</label>
    </div>
+   <div class="ctl" id="remindCtl" style="display:none">
+    <span class="lbl">Friday reminder</span>
+    <label class="tog"><input type="checkbox" id="fri"> Tell me on Fridays what's free this weekend</label>
+    <p class="locmsg" id="friMsg" role="status"></p>
+   </div>
   </div>
  </div>
 </header>
@@ -176,7 +181,7 @@ const endOf=e=>e.end&&e.end.slice(0,10)===e.start.slice(0,10)&&e.end>e.start?e.e
 const plus2h=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),+s.slice(11,13)+2,+s.slice(14,16))).toISOString().slice(0,16);
 const gdate=s=>s.replace(/[-:]/g,'')+'00';
 const gcal=e=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:e.t,dates:gdate(e.start)+'/'+gdate(endOf(e)||plus2h(e.start)),ctz:'America/New_York',location:[e.v,e.borough,'NY'].filter(Boolean).join(', '),details:(e.url?e.url+'\n\n':'')+'Found on Broke & Bored'});
-let S={budget:10,zip:'10001',radius:5,when:'week',party:1,drive:false,mins:true,cat:'All',sort:'cost',saved:[],showSaved:false};
+let S={budget:10,zip:'10001',radius:5,when:'week',party:1,drive:false,mins:true,cat:'All',sort:'cost',saved:[],showSaved:false,fri:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem('oft')||'{}'))}catch(e){}
 S.showSaved=false;if(![1,2,5,10,25].includes(S.radius))S.radius=5;
 const save=()=>{try{localStorage.setItem('oft',JSON.stringify(S))}catch(e){}};
@@ -215,7 +220,7 @@ function render(){
  if(!cats.includes(S.cat))S.cat='All';
  $('cats').innerHTML=cats.map(c=>`<button class="cat" data-c="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c)}</button>`).join('');
  if(document.activeElement!==$('zip'))$('zip').value=S.zip;
- $('radius').value=S.radius;$('party').value=S.party;$('drive').checked=S.drive;$('mins').checked=S.mins;$('sort').value=S.sort;
+ $('radius').value=S.radius;$('party').value=S.party;$('drive').checked=S.drive;$('fri').checked=!!S.fri;$('mins').checked=S.mins;$('sort').value=S.sort;
  $('savedBtn').textContent=S.showSaved?'Back to search':`Saved (${S.saved.length})`;$('savedBtn').setAttribute('aria-pressed',S.showSaved);
  if(META){const d=new Date(META.generated);$('srcNote').textContent=`Live New York City events from ${Object.keys(META.sources).filter(k=>META.sources[k]).join(' and ')}, updated ${d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. Fees, minimums and parking are estimates; check the event page before you go.`}
  const show=(L,more)=>{$('list').innerHTML=L.slice(0,shown).map(card).join('')+(more||'');$('moreWrap').hidden=L.length<=shown;$('more').textContent=`Show more (${L.length-shown} left)`};
@@ -266,7 +271,36 @@ function open(id){
  if(N)$('calIt').onclick=()=>{const st=nyEpoch(e.start),en=endOf(e)?nyEpoch(endOf(e)):st+2*36e5;N.addToCalendar({title:e.t,location:[e.v,e.borough,'NY'].filter(Boolean).join(', '),start:st,end:en,url:safe||undefined,notes:'Found on Broke & Bored'}).catch(()=>N.open(gcal(e)))};
 }
 function shut(){$('sheet').classList.remove('on')}
-const reset=()=>{shown=PAGE;save();render()};
+const reset=()=>{shown=PAGE;save();render();planSoon()};
+
+// Friday reminder (phone apps only). Scheduled on the phone for the next 4 Fridays at 4 PM New York
+// time and redone every time the app opens, so the first one carries a fresh count of free events.
+function fridays(){
+ const today=dayNum(nowNY()),wd=new Date(today*864e5).getUTCDay();
+ let d=(5-wd+7)%7;if(d===0&&+nyParts().hour>=16)d=7;
+ return [0,1,2,3].map(i=>{const n=today+d+7*i;return{day:n,at:nyEpoch(new Date(n*864e5).toISOString().slice(0,10)+'T16:00')}});
+}
+function plan(){
+ if(!N||!N.remind)return;
+ if(!S.fri){N.remind.off().catch(()=>{});return}
+ if(!loaded)return;
+ const z=here?[here.lat,here.lng]:ZIPS[S.zip],where=here?'near you':z?'near '+S.zip:'in NYC';
+ const list=fridays().map(f=>{
+  const n=EV.filter(e=>{const d=dayNum(e.start)-f.day;return d>=0&&d<=2&&e.p===0&&!e.m&&(!z||S.radius>=25||miles(z[0],z[1],e.lat,e.lng)<=S.radius)}).length;
+  return n>=3?{at:f.at,title:`${n} free things ${where} this weekend`,body:'Park events, markets and more. Tap to see what fits your budget.'}
+   :{at:f.at,title:'Free things this weekend',body:'New NYC events are in. Tap to see what fits your budget.'};
+ });
+ N.remind.set(list).catch(()=>{});
+}
+let planT=0;const planSoon=()=>{clearTimeout(planT);planT=setTimeout(plan,1500)};
+if(N&&N.remind){
+ $('remindCtl').style.display='';
+ $('fri').addEventListener('change',async e=>{
+  if(e.target.checked&&!(await N.remind.allow().catch(()=>false))){e.target.checked=false;$('friMsg').textContent='Notifications are off for Broke & Bored. Turn them on in Settings.';return}
+  S.fri=e.target.checked;$('friMsg').textContent=S.fri?'Done. See you Friday at 4 PM.':'';save();plan();
+ });
+ N.remind.onTap(x=>{if(x.open==='weekend'){S.when='weekend';S.showSaved=false;shut();reset();scrollTo(0,0)}});
+}
 
 $('budget').addEventListener('input',e=>{S.budget=+e.target.value;reset()});
 $('zip').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,5);e.target.value=v;S.zip=v;here=null;$('locMsg').textContent='';reset()});
@@ -295,7 +329,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 render();
 const getAll=base=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),base?6000:20000);return Promise.all(['data/events.json','data/zips.json','data/meta.json'].map(u=>fetch(base+u,{signal:c.signal,cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).finally(()=>clearTimeout(t))};
 (N?getAll(REMOTE).catch(()=>getAll('')):getAll(''))
- .then(([ev,z,m])=>{EV=ev;ZIPS=z;META=m;loaded=true;const ids=new Set(ev.map(e=>e.id));S.saved=S.saved.filter(i=>ids.has(i));render()})
+ .then(([ev,z,m])=>{EV=ev;ZIPS=z;META=m;loaded=true;const ids=new Set(ev.map(e=>e.id));S.saved=S.saved.filter(i=>ids.has(i));render();plan()})
  .catch(()=>{failed=true;render()})
  .finally(()=>N&&N.ready());
 }

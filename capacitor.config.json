@@ -17,6 +17,10 @@
       "backgroundColor": "#ff5a36",
       "showSpinner": false
     },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_coin",
+      "iconColor": "#ff5a36"
+    },
     "StatusBar": {
       "style": "DARK",
       "overlaysWebView": true

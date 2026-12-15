@@ -7,7 +7,7 @@ Find New York City events you can actually afford. Enter a budget, a zip code, w
 | Path | What it is |
 |---|---|
 | `index.html` | The app: one page, shared by the website and the phone apps |
-| `src/native.js` | Phone-only features: location, add to calendar, in-app browser, status bar, splash |
+| `src/native.js` | Phone-only features: location, add to calendar, Friday reminder, in-app browser, status bar, splash |
 | `android/`, `ios/` | The Android and iPhone projects (Capacitor 9) |
 | `assets/` | Icon and splash sources for the phone apps (`npm run assets` regenerates every size) |
 | `data/` | Events, zip code centers and build info that the app loads |

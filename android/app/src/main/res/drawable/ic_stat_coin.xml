@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon for notifications: the coin in its party hat, one flat color (Android tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.2,1.5L15.6,8.4L11.6,8.4Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M12,6.5a7.5,7.5 0,1 1,0 15a7.5,7.5 0,1 1,0 -15zM8.2,13.2h2.8v1.1h-2.8zM13,13.2h2.8v1.1h-2.8zM10.6,17.4l3,-0.3l0.1,1l-3,0.3z" />
+</vector>

@@ -6,6 +6,9 @@ import { Browser } from '@capacitor/browser';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { CapacitorCalendar } from '@ebarooni/capacitor-calendar';
+import { LocalNotifications } from '@capacitor/local-notifications';
+
+const REMIND_IDS = [101, 102, 103, 104]; // the Friday reminders, one per upcoming Friday
 
 const native = Capacitor.isNativePlatform();
 
@@ -29,7 +32,31 @@ window.BBNative = native ? {
   // Ticket and event pages open in an in-app browser sheet.
   open(url) { return Browser.open({ url, presentationStyle: 'popover', toolbarColor: '#ff5a36' }); },
 
-  ready() { SplashScreen.hide().catch(() => {}); }
+  ready() { SplashScreen.hide().catch(() => {}); },
+
+  // Friday "free this weekend" reminders. They are scheduled on the phone itself: no server,
+  // nothing sent anywhere. The app reschedules them each time it opens, with fresh counts.
+  remind: {
+    // Asks for permission to show notifications. Returns true if allowed.
+    async allow() {
+      let p = await LocalNotifications.checkPermissions();
+      if (p.display === 'prompt' || p.display === 'prompt-with-rationale') p = await LocalNotifications.requestPermissions();
+      return p.display === 'granted';
+    },
+    // list: [{ at: epoch ms, title, body }], at most 4.
+    async set(list) {
+      await LocalNotifications.cancel({ notifications: REMIND_IDS.map(id => ({ id })) });
+      if ((await LocalNotifications.checkPermissions()).display !== 'granted') return false;
+      await LocalNotifications.schedule({ notifications: list.slice(0, REMIND_IDS.length).map((n, i) => ({
+        id: REMIND_IDS[i], title: n.title, body: n.body,
+        schedule: { at: new Date(n.at), allowWhileIdle: true }, extra: { open: 'weekend' }
+      })) });
+      return true;
+    },
+    off() { return LocalNotifications.cancel({ notifications: REMIND_IDS.map(id => ({ id })) }); },
+    // Calls back with the notification's extra data when the user taps one.
+    onTap(cb) { LocalNotifications.addListener('localNotificationActionPerformed', a => cb((a.notification && a.notification.extra) || {})); }
+  }
 } : null;
 
 if (native) {
