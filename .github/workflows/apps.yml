@@ -20,6 +20,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle   # reuse downloaded Android building blocks between runs
       - run: npm ci
       - run: npm run build && npx cap sync android
       - name: Build debug APK
