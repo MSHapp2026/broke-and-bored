@@ -7,7 +7,7 @@
     "build": "node scripts/build-web.mjs",
     "sync": "npm run build && cap sync",
     "icons": "node brand/scripts/icon.mjs",
-    "assets": "capacitor-assets generate --assetPath assets --iconBackgroundColor '#ff5a36' --iconBackgroundColorDark '#ff5a36' --splashBackgroundColor '#ff5a36' --splashBackgroundColorDark '#ff5a36'",
+    "assets": "npx --yes @capacitor/assets@4.0.0 generate --assetPath assets --iconBackgroundColor '#ff5a36' --iconBackgroundColorDark '#ff5a36' --splashBackgroundColor '#ff5a36' --splashBackgroundColorDark '#ff5a36'",
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios"
   },
@@ -23,7 +23,6 @@
     "@ebarooni/capacitor-calendar": "9.0.0"
   },
   "devDependencies": {
-    "@capacitor/assets": "4.0.0",
     "@capacitor/cli": "9.2.0",
     "@fontsource/archivo": "5.3.1",
     "@fontsource/inter": "5.3.2",

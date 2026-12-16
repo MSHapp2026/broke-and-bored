@@ -31,6 +31,9 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   ios:
+    # Manual only for now: GitHub hasn't been handing this new account a Mac, so on every push the
+    # job waited 15 minutes and failed. Run it from Actions > Build apps > Run workflow.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15-intel   # Apple-chip (arm64) Macs are often over capacity on GitHub
     steps:
       - uses: actions/checkout@v7
