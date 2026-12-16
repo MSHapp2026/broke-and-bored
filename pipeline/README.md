@@ -14,7 +14,10 @@ Needs Node 18 or later. No packages to install.
 cd pipeline
 npm run zips     # once
 npm run build    # daily
+npm test         # checks prices, fees, parking, minimums and market hours
 ```
+
+Safety nets in `build.mjs`: if a source that had at least 20 events last time comes back empty, its events from the last good build are kept and listed as `stale` in `data/meta.json` (the GitHub workflow then fails on purpose so you get an email). If fewer than 50 events come back in total, the build stops and leaves the data unchanged.
 
 To include Ticketmaster, get a free key at developer.ticketmaster.com (My Apps, then Consumer Key) and run:
 

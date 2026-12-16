@@ -1,6 +1,6 @@
 # Broke & Bored: launch checklist
 
-Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you · ⬜ not started
+Status as of Dec 16, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you · ⬜ not started
 
 ## Done
 
@@ -19,25 +19,25 @@ Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ✅ | Friday reminder | Opt-in setting in the phone apps: every Friday at 4 PM, "54 free things near 11211 this weekend". Scheduled on the phone itself (no server, nothing collected, store privacy answers unchanged). Tapping it opens this weekend's list. |
 | ✅ | 8. Native apps (first build) | Capacitor 9 iPhone and Android projects. Use my location, add to calendar (phone's own calendar screen), ticket pages in an in-app browser, coin icon and splash in every size, permission texts. Android test APK built and checked. iPhone build not tested yet: needs a Mac or the `apps.yml` workflow on GitHub. |
 | ✅ | 12. Screenshots and feature graphic | 5 iPhone (1320 × 2868) and 5 Android (1080 × 1920) screenshots in `store/screenshots/`, Google feature graphic `store/feature-graphic.png`. Built from the real app by `brand/scripts/screenshots.mjs`. |
-| ✅ | 1. GitHub | Repo **MSHapp2026/broke-and-bored** (public), two-factor sign-in on, Pages on, About box filled in. Code pushed; daily refresh and website live at https://brokeandbored.app (custom domain, HTTPS enforced). Android build passes on GitHub. Dependabot checks workflow versions monthly; Dependabot alerts and security updates on; secret scanning and push protection on. |
+| ✅ | 1. GitHub | Repo **MSHapp2026/broke-and-bored** (public, all rights reserved via LICENSE). Your account: two-factor sign-in on, email alerts for failed workflows. Repo: About box, topics and social preview set; Wiki and Projects tabs off; `main` protected from deletion and force pushes. Website live at https://brokeandbored.app (custom domain, HTTPS enforced) with link previews and a 404 page. **Refresh events** runs daily at 5:13 AM NY: runs 12 price and hours tests, rebuilds events, keeps a source's last good events if it comes back empty (and fails so you get an email), then publishes. **Build apps**: Android on every app change (cached downloads); iPhone by hand only. Dependabot: monthly workflow updates plus security alerts and fixes; secret scanning and push protection on. Checked Dec 16, 2026. |
+| ✅ | Marketing plan | `store/MARKETING.md`: college first (3 pilot campuses), aimed at the late-January spring semester, about $155–255 for 3 months. |
 | ✅ | 11–13. Store listing kit | `store/LISTING.md`: name, subtitle, keywords, description, categories, App Privacy and Data safety answers, age rating, screenshot plan, review notes. |
 
 ## Waiting on you
 
 | # | Item | What to do | Cost |
 |---|---|---|---|
-| ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com, add the Consumer Key as repo secret `TICKETMASTER_API_KEY`. | Free |
-| ⏳ | Social handles | Grab @brokeandbored on Instagram and TikTok if free. | Free |
+| ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com with **hello@brokeandbored.app** (they refuse Gmail). Company: Broke & Bored, website https://brokeandbored.app, leave affiliate ID blank. Then add the Consumer Key as repo secret `TICKETMASTER_API_KEY` (GitHub > Settings > Secrets and variables > Actions). Backup or addition: SeatGeek (`SEATGEEK_CLIENT_ID`). | Free |
+| ⏳ | Social handles | Grab @brokeandbored on Instagram and TikTok (first step of `store/MARKETING.md`). | Free |
 | ⏳ | 5. Apple Developer Program | developer.apple.com/programs | $99/yr |
 | ⏳ | 6. Google Play Console | play.google.com/console. Line up 12 testers for the required 14-day closed test. | $25 once |
-| ⏳ | 7. Mac or cloud builds | Tell Claude whether you have a Mac with Xcode. If not, use a cloud build service such as Codemagic. | Free tier possible |
+| ⏳ | 7. Cloud iPhone builds | You're on Windows, so iPhone builds run in the cloud. GitHub hasn't given this new account a Mac yet (every try dropped after 15 minutes). Once your Apple account is approved: try GitHub again by hand, or sign up at codemagic.io with GitHub (free, 500 Mac minutes a month). | Free tier |
 
 ## Claude does next, once unblocked
 
 | # | Item | Blocked on |
 |---|---|---|
 | ⬜ | Test Ticketmaster source, tune prices | 2. Key |
-| ⬜ | Connect domains, set up support@ email forwarding | 3.2 Domains |
 | ⬜ | 14. Tax and banking | Only if you charge money |
 | 🟡 | Test the iPhone build | Waiting for GitHub to give the new account a Mac machine. Fallback: Codemagic. |
 | ⬜ | Release signing: Android upload key, iPhone certificates | 5, 6 |
@@ -49,3 +49,5 @@ Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | # | Item | Notes |
 |---|---|---|
 | ⬜ | Affiliate ticket links | **Plan:** earn a commission when someone buys tickets through the app's "Get tickets" button. The app already sends people to ticket pages, so the change is adding the affiliate tracking to those links. **Ticketmaster:** affiliate program (runs through an affiliate network such as Impact). Apply once the app is live with some users, since they review traffic. Check that its terms allow use inside an app alongside the Discovery API. **Eventbrite:** check its current partner or affiliate options, and whether events can be pulled in at all (its public event search API was shut down years ago). **Rules to follow:** say plainly that the app may earn from ticket links (FTC disclosure, in the app and the store text); update the privacy policy to mention partner links; prices shown must stay the same with or without the affiliate link. **Apple and Google:** allowed, because the tickets are for real-world events, so no in-app payment rules apply. **Money:** paid by the affiliate network, which asks for a tax form (W-9) and bank details, not the app stores. |
+| ⬜ | More free events: libraries | NYPL, Brooklyn and Queens libraries run thousands of free programs but publish no data feed. After launch, email each one's communications team and ask for an events feed (more reliable than reading their web pages). |
+| ⬜ | Museum free hours | Many NYC museums have free or pay-what-you-wish times. Guides disagree, so add only after checking each museum's own site, and recheck every few months. |
