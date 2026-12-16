@@ -173,7 +173,7 @@ const miles=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*
 
 let EV=[],ZIPS={},META=null,shown=PAGE,loaded=false,failed=false,here=null;
 const N=window.BBNative||null; // set only inside the iPhone and Android apps
-const REMOTE='https://mshapp2026.github.io/broke-and-bored/'; // fresh data for the phone apps; bundled data is the fallback
+const REMOTE='https://brokeandbored.app/'; // fresh data for the phone apps; bundled data is the fallback
 // NYC local "YYYY-MM-DDTHH:MM" to epoch ms, whatever the phone's time zone.
 const nyEpoch=s=>{const g=Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),+s.slice(11,13),+s.slice(14,16));const off=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'shortOffset'}).formatToParts(new Date(g)).find(x=>x.type==='timeZoneName').value.match(/([+-]\d+)/);return g-(off?+off[1]:-5)*36e5};
 const endOf=e=>e.end&&e.end.slice(0,10)===e.start.slice(0,10)&&e.end>e.start?e.end:null;

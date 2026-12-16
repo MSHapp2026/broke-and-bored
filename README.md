@@ -17,7 +17,7 @@ Find New York City events you can actually afford. Enter a budget, a zip code, w
 
 ## Live site
 
-https://mshapp2026.github.io/broke-and-bored/ (moves to brokeandbored.app once the domain is connected)
+https://brokeandbored.app (served by GitHub Pages; the old mshapp2026.github.io/broke-and-bored address forwards here, and so does brokebored.com)
 
 ## How it runs on GitHub
 
