@@ -13,17 +13,16 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read     # lets the publish job find the site package the first job uploaded
 
 concurrency:
   group: refresh
   cancel-in-progress: false
 
 jobs:
+  # Job 1: rebuild the events, save them, and package the site.
   refresh:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -57,5 +56,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+  # Job 2: publish the package to brokeandbored.app. A separate job, as in GitHub's own Pages
+  # template, so the package is fully stored before publishing starts.
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
