@@ -13,6 +13,8 @@ Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ✅ | Rename | App, code and READMEs say Broke & Bored. |
 | ✅ | 10. Privacy policy and support pages | Drafted at `privacy.html` and `support.html`. Fill in [YOUR NAME OR COMPANY] and [DATE OF LAUNCH]. Not legal advice: have someone review if you form a company. |
 | ✅ | 9. Icon and colors | **Bored coin** on Tomato & Lemon. Exported in `brand/icon/`: App Store 1024, Google Play 512, Android adaptive layers, web icons. Source and export script: `brand/scripts/icon.mjs`. In the app header, browser tab and iPhone home screen. |
+| ✅ | 3.2 Domains and email | **brokeandbored.app** (main) and **brokebored.com** (forwards to it), registered at Cloudflare. Locked, owner details private, DNSSEC on, Cloudflare two-factor sign-in on. Website records point to GitHub Pages (grey cloud, DNS only). Email: hello@ and support@brokeandbored.app forward to your Gmail (receive only); SPF, DKIM and DMARC "reject" block fake senders. brokebored.com: 301 redirect to the same page on brokeandbored.app, TLS 1.2 minimum, marked as sending no email. Checked Dec 16, 2026. |
+| ⏳ | Renew the domains | **Auto-renew is off (your choice).** Both expire **Dec 15, 2027**. Renew by hand in Cloudflare > Domain Registration > Manage Domains before then (aim for Nov 2027), or turn auto-renew on. If brokeandbored.app lapses, the website, the apps' daily events and the support email all stop. |
 | ✅ | 4. Account type | **Individual** for now (decided Dec 15). Your legal name shows as the seller. Form an LLC later if the app makes money; Apple can convert, Google needs a new account and an app transfer. |
 | ✅ | Friday reminder | Opt-in setting in the phone apps: every Friday at 4 PM, "54 free things near 11211 this weekend". Scheduled on the phone itself (no server, nothing collected, store privacy answers unchanged). Tapping it opens this weekend's list. |
 | ✅ | 8. Native apps (first build) | Capacitor 9 iPhone and Android projects. Use my location, add to calendar (phone's own calendar screen), ticket pages in an in-app browser, coin icon and splash in every size, permission texts. Android test APK built and checked. iPhone build not tested yet: needs a Mac or the `apps.yml` workflow on GitHub. |
@@ -25,7 +27,6 @@ Status as of Dec 15, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | # | Item | What to do | Cost |
 |---|---|---|---|
 | ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com, add the Consumer Key as repo secret `TICKETMASTER_API_KEY`. | Free |
-| ⏳ | 3.2 Domains | Buy **brokeandbored.app** and **brokebored.com** (Cloudflare, Porkbun or Namecheap). | About $25–35/yr |
 | ⏳ | Social handles | Grab @brokeandbored on Instagram and TikTok if free. | Free |
 | ⏳ | 5. Apple Developer Program | developer.apple.com/programs | $99/yr |
 | ⏳ | 6. Google Play Console | play.google.com/console. Line up 12 testers for the required 14-day closed test. | $25 once |
