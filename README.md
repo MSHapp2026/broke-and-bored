@@ -11,7 +11,10 @@ Find New York City events you can actually afford. Enter a budget, a zip code, w
 | `android/`, `ios/` | The Android and iPhone projects (Capacitor 9) |
 | `assets/` | Icon and splash sources for the phone apps (`npm run assets` regenerates every size) |
 | `data/` | Events, zip code centers and build info that the app loads |
-| `pipeline/` | The scripts that pull events and estimate costs ([details](pipeline/README.md)) |
+| `pipeline/` | The scripts that pull events and estimate costs ([details](pipeline/README.md)); `npm test` checks the price and hours logic |
+| `404.html`, `robots.txt` | The site's "page not found" page and search-engine instructions |
+| `brand/` | Icon and link-preview images, plus the scripts that make them and the store screenshots |
+| `store/` | Store listing text, screenshots and the marketing plan |
 | `.github/workflows/refresh.yml` | Runs the pipeline every morning and publishes the app to GitHub Pages |
 | `.github/workflows/apps.yml` | Builds the Android test app and checks the iPhone app compiles |
 
@@ -21,7 +24,7 @@ https://brokeandbored.app (served by GitHub Pages; the old mshapp2026.github.io/
 
 ## How it runs on GitHub
 
-- **Refresh events** runs every morning at 5:13 AM New York time (6:13 in summer): it pulls new events, saves them to `data/` and republishes the site. It also runs when the app, its pages or the pipeline change, and by hand from Actions > Refresh events > **Run workflow**.
+- **Refresh events** runs every morning at 5:13 AM New York time (6:13 in summer): it tests the price logic, pulls new events, saves them to `data/` and republishes the site. If a source that normally has events comes back empty, the site keeps that source's events from the last good day and the run fails on purpose so GitHub emails you. If fewer than 50 events come back in total, nothing is changed. It also runs when the app, its pages or the pipeline change, and by hand from Actions > Refresh events > **Run workflow**.
 - **Build apps** builds the Android test app (download it from the run's Artifacts) whenever app files change. Its iPhone check runs only by hand (Actions > Build apps > **Run workflow**), because GitHub hasn't been giving this account a Mac.
 - **Dependabot** checks monthly whether the workflows' building blocks are out of date, and watches the app's code packages for security problems. Either way it opens a pull request with the fix.
 
@@ -47,3 +50,7 @@ npm run ios       # open in Xcode (Mac only)
 ```
 
 The phone apps load fresh events from the live site's `data/` folder and fall back to the copy bundled at build time when offline or before the site is live.
+
+## License
+
+All rights reserved. The code is public so the site can be hosted on GitHub Pages; it isn't open source. See [LICENSE](LICENSE).

@@ -23,6 +23,8 @@ jobs:
   # Job 1: rebuild the events, save them, and package the site.
   refresh:
     runs-on: ubuntu-latest
+    outputs:
+      stale: ${{ steps.build.outputs.stale }}
     steps:
       - uses: actions/checkout@v7
 
@@ -30,7 +32,12 @@ jobs:
         with:
           node-version: 24
 
+      - name: Test the price and hours logic
+        working-directory: pipeline
+        run: npm test
+
       - name: Build events
+        id: build
         working-directory: pipeline
         env:
           # Optional. Add it under Settings > Secrets and variables > Actions.
@@ -50,7 +57,7 @@ jobs:
           git push
 
       - name: Collect site files
-        run: mkdir _site && mkdir -p _site/brand && cp -r index.html privacy.html support.html data _site/ && cp -r brand/icon _site/brand/
+        run: mkdir -p _site/brand && cp -r index.html privacy.html support.html 404.html robots.txt data _site/ && cp -r brand/icon brand/share _site/brand/
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
@@ -68,3 +75,14 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # Job 3: if a source came back empty today, the site was still published with that source's
+  # events from the last good build. Fail here on purpose so GitHub emails you to take a look.
+  check:
+    needs: [refresh, deploy]
+    if: needs.refresh.outputs.stale != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::These sources returned no events today: ${{ needs.refresh.outputs.stale }}. The site kept their events from the last good build. Check whether the source is down or has changed."
+          exit 1

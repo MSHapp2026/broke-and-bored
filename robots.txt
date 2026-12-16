@@ -1,0 +1,3 @@
+# Broke & Bored: everything here is public and fine to index.
+User-agent: *
+Allow: /
