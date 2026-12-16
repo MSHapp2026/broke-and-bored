@@ -22,10 +22,10 @@ https://brokeandbored.app (served by GitHub Pages; the old mshapp2026.github.io/
 ## How it runs on GitHub
 
 - **Refresh events** runs every morning at 5:13 AM New York time (6:13 in summer): it pulls new events, saves them to `data/` and republishes the site. It also runs when the app, its pages or the pipeline change, and by hand from Actions > Refresh events > **Run workflow**.
-- **Build apps** builds the Android test app (download it from the run's Artifacts) and checks the iPhone app compiles. It runs when app files change, or by hand.
-- **Dependabot** checks monthly whether the workflows' building blocks are out of date and opens a pull request when they are.
+- **Build apps** builds the Android test app (download it from the run's Artifacts) whenever app files change. Its iPhone check runs only by hand (Actions > Build apps > **Run workflow**), because GitHub hasn't been giving this account a Mac.
+- **Dependabot** checks monthly whether the workflows' building blocks are out of date, and watches the app's code packages for security problems. Either way it opens a pull request with the fix.
 
-Settings already in place: Pages source is GitHub Actions. To add concerts, comedy, theater and sports, add a `TICKETMASTER_API_KEY` secret under Settings > Secrets and variables > Actions.
+Settings already in place: Pages source is GitHub Actions, custom domain brokeandbored.app with HTTPS enforced. To add concerts, comedy, theater and sports, add a `TICKETMASTER_API_KEY` secret under Settings > Secrets and variables > Actions.
 
 ## Run locally
 

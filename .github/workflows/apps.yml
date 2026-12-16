@@ -1,4 +1,4 @@
-# Builds the Android test app (downloadable from the run's Artifacts) and checks the iPhone app compiles.
+# Builds the Android test app (downloadable from the run's Artifacts). The iPhone compile check runs only by hand.
 name: Build apps
 
 on:
