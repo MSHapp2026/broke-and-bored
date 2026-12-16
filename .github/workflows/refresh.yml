@@ -45,7 +45,9 @@ jobs:
           git add data
           git diff --cached --quiet && exit 0
           git commit -m "Refresh NYC events $(date -u +%F)"
-          git pull --rebase   # in case something else landed on main while this ran
+          # If something else landed on main while this ran, rebase onto it. Fresh event data
+          # always wins a clash in data/, since it was just rebuilt.
+          git pull --rebase -X theirs
           git push
 
       - name: Collect site files
