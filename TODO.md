@@ -27,7 +27,7 @@ Status as of Dec 16, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 
 | # | Item | What to do | Cost |
 |---|---|---|---|
-| ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com with **hello@brokeandbored.app** (they refuse Gmail). Company: Broke & Bored, website https://brokeandbored.app, leave affiliate ID blank. Then add the Consumer Key as repo secret `TICKETMASTER_API_KEY` (GitHub > Settings > Secrets and variables > Actions). Backup or addition: SeatGeek (`SEATGEEK_CLIENT_ID`). | Free |
+| ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com with **hello@brokeandbored.app** (they refuse Gmail). Company: Broke & Bored, website https://brokeandbored.app, leave affiliate ID blank. **Status Dec 16:** sign-up never sent a verification email (Cloudflare log shows nothing from Ticketmaster; Cloudflare checked and fine). Wrote to developer support (contact form / devportalinquiry@ticketmaster.com) from Gmail; waiting for a reply (about 24 hours). Then add the Consumer Key as repo secret `TICKETMASTER_API_KEY` (GitHub > Settings > Secrets and variables > Actions). Backup or addition: SeatGeek (`SEATGEEK_CLIENT_ID`). | Free |
 | ⏳ | Social handles | Grab @brokeandbored on Instagram and TikTok (first step of `store/MARKETING.md`). | Free |
 | ⏳ | 5. Apple Developer Program | developer.apple.com/programs | $99/yr |
 | ⏳ | 6. Google Play Console | play.google.com/console. Line up 12 testers for the required 14-day closed test. | $25 once |
