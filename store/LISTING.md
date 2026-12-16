@@ -64,7 +64,7 @@ Prices come from organizers and can change. Always check the event page before y
 | Privacy policy URL | https://brokeandbored.app/privacy.html |
 | Marketing URL (optional) | https://brokeandbored.app |
 | Support email | support@brokeandbored.app (set up as forwarding once you own the domain) |
-| Copyright (Apple) | © 2027 [YOUR NAME OR COMPANY] |
+| Copyright (Apple) | © 2027 Mir Hossain |
 
 ## Apple: App Privacy ("nutrition label")
 
