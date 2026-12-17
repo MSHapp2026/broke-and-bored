@@ -1,11 +1,13 @@
 // Daily build: pull every source, drop duplicates and past events, write data/events.json and data/meta.json.
-// Run:  node build.mjs          (add TICKETMASTER_API_KEY=... to include Ticketmaster)
+// Run:  node build.mjs          (add TICKETMASTER_API_KEY=... and/or SEATGEEK_CLIENT_ID=... to include them)
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { fetchNycParks } from './sources/nycparks.mjs';
 import { fetchTicketmaster } from './sources/ticketmaster.mjs';
 import { fetchFarmers } from './sources/farmers.mjs';
+import { fetchSeatGeek } from './sources/seatgeek.mjs';
+import { dedupe } from './lib/dedupe.mjs';
 
-const SOURCES = [['NYC Parks', fetchNycParks], ['NYC Farmers Markets', fetchFarmers], ['Ticketmaster', fetchTicketmaster]];
+const SOURCES = [['NYC Parks', fetchNycParks], ['NYC Farmers Markets', fetchFarmers], ['Ticketmaster', fetchTicketmaster], ['SeatGeek', fetchSeatGeek]];
 const DAYS = 8; // today plus the next 7
 const MIN_EVENTS = 50;   // fewer than this means something broke: keep yesterday's data
 const MIN_SOURCE = 20;   // a source that had at least this many yesterday shouldn't drop to zero
@@ -46,17 +48,9 @@ const nyToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' 
 const last = new Date(nyToday + 'T00:00:00Z'); last.setUTCDate(last.getUTCDate() + DAYS);
 const lastDay = last.toISOString().slice(0, 10);
 
-const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const seen = new Map();
-for (const e of all) {
-  const day = e.start.slice(0, 10);
-  if (day < nyToday || day >= lastDay) continue;
-  const key = `${norm(e.t)}|${e.start}|${e.lat.toFixed(3)},${e.lng.toFixed(3)}`;
-  const prev = seen.get(key);
-  // Prefer the record that knows its price.
-  if (!prev || (prev.p == null && e.p != null)) seen.set(key, e);
-}
-const events = [...seen.values()].sort((a, b) => a.start.localeCompare(b.start));
+const inRange = all.filter(e => { const day = e.start.slice(0, 10); return day >= nyToday && day < lastDay; });
+// Drops repeats, including the same show listed by both Ticketmaster and SeatGeek (keeps the cheaper one).
+const events = dedupe(inRange).sort((a, b) => a.start.localeCompare(b.start));
 
 if (events.length < MIN_EVENTS) {
   console.error(`::error::Only ${events.length} events built (minimum ${MIN_EVENTS}). Keeping the existing data unchanged.`);

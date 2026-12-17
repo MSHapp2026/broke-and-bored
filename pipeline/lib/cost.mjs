@@ -30,7 +30,7 @@ export function parsePrice(text, { defaultFree = false } = {}) {
 // Ticketing service fees: NYC ticket sellers typically add about 20–30% of face value.
 export function estimateFees(p, source) {
   if (!p) return 0;
-  if (source === 'ticketmaster') return Math.max(3, Math.round(p * 0.25 * 100) / 100);
+  if (source === 'ticketmaster' || source === 'seatgeek') return Math.max(3, Math.round(p * 0.25 * 100) / 100);
   return 0;
 }
 

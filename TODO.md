@@ -27,7 +27,7 @@ Status as of Dec 16, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 
 | # | Item | What to do | Cost |
 |---|---|---|---|
-| ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com with **hello@brokeandbored.app** (they refuse Gmail). Company: Broke & Bored, website https://brokeandbored.app, leave affiliate ID blank. **Status Dec 16:** sign-up never sent a verification email (Cloudflare log shows nothing from Ticketmaster; Cloudflare checked and fine). Wrote to developer support (contact form / devportalinquiry@ticketmaster.com) from Gmail; waiting for a reply (about 24 hours). **Dec 17:** signing up again says the email "already exists", but password resets send nothing either, so their emails are failing on their side; sent a follow-up asking them to activate it by hand. **SeatGeek (backup):** account created Dec 17 with hello@ (their verification email arrived fine), now pending SeatGeek's approval; once approved, register the app and save its Client ID as `SEATGEEK_CLIENT_ID`. Then add the Consumer Key as repo secret `TICKETMASTER_API_KEY` (GitHub > Settings > Secrets and variables > Actions). Backup or addition: SeatGeek (`SEATGEEK_CLIENT_ID`). | Free |
+| ⏳ | 2. Ticketmaster key | Sign up at developer.ticketmaster.com with **hello@brokeandbored.app** (they refuse Gmail). Company: Broke & Bored, website https://brokeandbored.app, leave affiliate ID blank. **Status Dec 16:** sign-up never sent a verification email (Cloudflare log shows nothing from Ticketmaster; Cloudflare checked and fine). Wrote to developer support (contact form / devportalinquiry@ticketmaster.com) from Gmail; waiting for a reply (about 24 hours). **Dec 17:** signing up again says the email "already exists", but password resets send nothing either, so their emails are failing on their side; sent a follow-up asking them to activate it by hand. **SeatGeek (backup):** account created Dec 17 with hello@ (their verification email arrived fine), now pending SeatGeek's approval; once approved, register the app and save its Client ID as `SEATGEEK_CLIENT_ID`. **Our side is built (Dec 17):** SeatGeek source, cross-source duplicate check (keeps the cheaper listing), workflow secret wiring, 6 new tests (18 total). Then add the Consumer Key as repo secret `TICKETMASTER_API_KEY` (GitHub > Settings > Secrets and variables > Actions). Backup or addition: SeatGeek (`SEATGEEK_CLIENT_ID`). | Free |
 | ⏳ | Social handles | Grab @brokeandbored on Instagram and TikTok (first step of `store/MARKETING.md`). | Free |
 | ⏳ | 5. Apple Developer Program | developer.apple.com/programs | $99/yr |
 | ⏳ | 6. Google Play Console | play.google.com/console. Line up 12 testers for the required 14-day closed test. | $25 once |
@@ -37,7 +37,8 @@ Status as of Dec 16, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 
 | # | Item | Blocked on |
 |---|---|---|
-| ⬜ | Test Ticketmaster source, tune prices | 2. Key |
+| ⬜ | Test Ticketmaster and/or SeatGeek with the real key, tune prices | 2. Key |
+| ⬜ | When SeatGeek goes live: first live run (check SeatGeek's price includes or excludes fees, so fees aren't counted twice; check the duplicate matching on real listings), then name SeatGeek in support.html, privacy.html and store/LISTING.md | SeatGeek approval |
 | ⬜ | 14. Tax and banking | Only if you charge money |
 | 🟡 | Test the iPhone build | Waiting for GitHub to give the new account a Mac machine. Fallback: Codemagic. |
 | ⬜ | Release signing: Android upload key, iPhone certificates | 5, 6 |

@@ -42,6 +42,7 @@ jobs:
         env:
           # Optional. Add it under Settings > Secrets and variables > Actions.
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          SEATGEEK_CLIENT_ID: ${{ secrets.SEATGEEK_CLIENT_ID }}
         run: npm run build
 
       - name: Save the new data to the repo

@@ -28,7 +28,7 @@ https://brokeandbored.app (served by GitHub Pages; the old mshapp2026.github.io/
 - **Build apps** builds the Android test app (download it from the run's Artifacts) whenever app files change. Its iPhone check runs only by hand (Actions > Build apps > **Run workflow**), because GitHub hasn't been giving this account a Mac.
 - **Dependabot** checks monthly whether the workflows' building blocks are out of date, and watches the app's code packages for security problems. Either way it opens a pull request with the fix.
 
-Settings already in place: Pages source is GitHub Actions, custom domain brokeandbored.app with HTTPS enforced. To add concerts, comedy, theater and sports, add a `TICKETMASTER_API_KEY` secret under Settings > Secrets and variables > Actions.
+Settings already in place: Pages source is GitHub Actions, custom domain brokeandbored.app with HTTPS enforced. To add concerts, comedy, theater and sports, add a `TICKETMASTER_API_KEY` and/or `SEATGEEK_CLIENT_ID` secret under Settings > Secrets and variables > Actions. Either one works on its own; with both, a show listed on each appears once, at the cheaper price.
 
 ## Run locally
 

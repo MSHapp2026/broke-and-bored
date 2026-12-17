@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clean, parsePrice, estimateFees, parkingFor, minimumFor, boroughFromParkId } from './lib/cost.mjs';
 import { parseHours, weekdays, nthWeeks } from './sources/farmers.mjs';
+import { toEvent, category, fetchSeatGeek } from './sources/seatgeek.mjs';
+import { dedupe, sameEvent, titleOverlap } from './lib/dedupe.mjs';
 
 test('clean strips tags and decodes entities', () => {
   assert.equal(clean('<p>Rock &amp; Roll&nbsp;Night</p>'), 'Rock & Roll Night');
@@ -76,4 +78,85 @@ test('farmers markets: days, including the "Tusday" typo, and "1st and 3rd"', ()
   assert.deepEqual(weekdays('Sunday'), [0]);
   assert.deepEqual(nthWeeks('1st and 3rd Sunday'), [1, 3]);
   assert.deepEqual(nthWeeks('Every Sunday'), []);
+});
+
+// A SeatGeek event as their API returns it (trimmed to the fields we read).
+const sgRaw = (o = {}) => ({
+  id: 555, title: 'Boston Celtics at New York Knicks', type: 'nba', taxonomies: [{ name: 'sports' }, { name: 'nba' }],
+  datetime_local: '2026-12-20T19:30:00', time_tbd: false, date_tbd: false, datetime_tbd: false, status: 'normal',
+  url: 'https://seatgeek.com/celtics-at-knicks-tickets/555', description: '',
+  venue: { name: 'Madison Square Garden', city: 'New York', state: 'NY', location: { lat: 40.7505, lon: -73.9934 } },
+  stats: { lowest_price: 89 }, ...o
+});
+
+test('SeatGeek: turns an API event into our shape', () => {
+  const e = toEvent(sgRaw());
+  assert.equal(e.id, 'sg-555');
+  assert.equal(e.src, 'SeatGeek');
+  assert.equal(e.start, '2026-12-20T19:30');
+  assert.equal(e.borough, 'Manhattan');
+  assert.equal(e.c, 'Sports');
+  assert.equal(e.p, 89);
+  assert.equal(e.f, 22.25);
+  assert.equal(e.k, 25);
+  assert.equal(e.url, 'https://seatgeek.com/celtics-at-knicks-tickets/555');
+});
+
+test('SeatGeek: skips what the app cannot show, keeps unpriced events as unknown', () => {
+  assert.equal(toEvent(sgRaw({ date_tbd: true })), null);
+  assert.equal(toEvent(sgRaw({ status: 'cancelled' })), null);
+  assert.equal(toEvent(sgRaw({ venue: { name: 'TBA', location: {} } })), null);
+  const none = toEvent(sgRaw({ stats: { lowest_price: null } }));
+  assert.equal(none.p, null);
+  assert.equal(none.f, 0);
+  assert.equal(toEvent(sgRaw({ time_tbd: true })).start, '2026-12-20T19:00');
+});
+
+test('SeatGeek: categories', () => {
+  assert.equal(category({ type: 'concert' }), 'Music');
+  assert.equal(category({ type: 'comedy' }), 'Comedy');
+  assert.equal(category({ type: 'broadway_tickets_national' }), 'Arts');
+  assert.equal(category({ type: 'family', taxonomies: [{ name: 'family' }] }), 'Family');
+  assert.equal(category({ type: 'nhl' }), 'Sports');
+});
+
+test('SeatGeek: pages through results and skips without a client ID', async () => {
+  assert.deepEqual(await fetchSeatGeek({ id: '' }), []);
+  const asked = [];
+  const pages = [[sgRaw({ id: 1 }), sgRaw({ id: 2 })], [sgRaw({ id: 3 })]];
+  const fake = async url => {
+    const u = new URL(url); asked.push(u);
+    const n = +u.searchParams.get('page');
+    return { ok: true, status: 200, json: async () => ({ events: pages[n - 1] || [], meta: { total: 150, page: n, per_page: 100 } }) };
+  };
+  const got = await fetchSeatGeek({ id: 'test-id', fetchImpl: fake });
+  assert.deepEqual(got.map(e => e.id), ['sg-1', 'sg-2', 'sg-3']);
+  assert.equal(asked.length, 2);
+  assert.equal(asked[0].searchParams.get('client_id'), 'test-id');
+  assert.equal(asked[0].searchParams.get('range'), '20mi');
+});
+
+const ev = o => ({ id: 'x', src: 'Ticketmaster', t: 'New York Knicks vs. Boston Celtics', v: 'Madison Square Garden', start: '2026-12-20T19:30', end: '', lat: 40.7505, lng: -73.9934, p: 120, f: 30, desc: 'From TM', ...o });
+
+test('duplicates: same show on Ticketmaster and SeatGeek becomes one, the cheaper one', () => {
+  const tm = ev({ id: 'tm-1' });
+  const sg = ev({ id: 'sg-1', src: 'SeatGeek', t: 'Boston Celtics at New York Knicks', lat: 40.7507, lng: -73.9937, p: 89, f: 22.25, desc: '' });
+  assert.ok(titleOverlap(tm.t, sg.t) >= 0.6);
+  assert.ok(sameEvent(tm, sg));
+  const out = dedupe([tm, sg]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].id, 'sg-1');
+  assert.equal(out[0].desc, 'From TM'); // filled in from the other listing
+});
+
+test('duplicates: different shows, times or places stay separate', () => {
+  const a = ev({ id: 'tm-1' });
+  assert.equal(dedupe([a, ev({ id: 'sg-1', src: 'SeatGeek', start: '2026-12-20T20:00' })]).length, 2);       // other time
+  assert.equal(dedupe([a, ev({ id: 'sg-2', src: 'SeatGeek', lat: 40.70, lng: -73.99 })]).length, 2);          // other place
+  assert.equal(dedupe([a, ev({ id: 'sg-3', src: 'SeatGeek', t: 'Holiday Jazz Orchestra' })]).length, 2);     // other show
+  // Two different shows from one source at the same time and place are both kept.
+  assert.equal(dedupe([a, ev({ id: 'tm-2', t: 'Comedy Cellar Late Show' })]).length, 2);
+  // An exact repeat from one source is dropped, keeping the one with a price.
+  const out = dedupe([ev({ id: 'tm-3', p: null, f: 0 }), ev({ id: 'tm-4' })]);
+  assert.deepEqual(out.map(e => e.id), ['tm-4']);
 });
