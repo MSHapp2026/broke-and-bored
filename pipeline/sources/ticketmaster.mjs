@@ -17,7 +17,7 @@ function category(e) {
 }
 const CITY = { 'New York': 'Manhattan', Manhattan: 'Manhattan', Brooklyn: 'Brooklyn', Bronx: 'Bronx', 'Staten Island': 'Staten Island' };
 
-export async function fetchTicketmaster({ days = 7, key = process.env.TICKETMASTER_API_KEY } = {}) {
+export async function fetchTicketmaster({ days = 8, key = process.env.TICKETMASTER_API_KEY } = {}) {
   if (!key) { console.warn('Ticketmaster: no TICKETMASTER_API_KEY set, skipping.'); return []; }
   const out = [];
   const today = new Date(); today.setUTCHours(0, 0, 0, 0);

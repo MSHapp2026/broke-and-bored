@@ -4,6 +4,8 @@ Draft text and answers for App Store Connect and Google Play Console. Copy each 
 
 This describes the launch version. Every feature it mentions is built, including your current location and add to calendar.
 
+**Check before you submit:** the description and the Apple review notes below name Ticketmaster. That is only true once a ticket source (Ticketmaster or SeatGeek) is live in the app. If neither is live yet, use the "no ticket source yet" versions given under each.
+
 ## Names and short text
 
 | Field | Limit | Text | Length |
@@ -49,6 +51,14 @@ No account, no ads, no tracking. Your settings and saved events stay on your pho
 Prices come from organizers and can change. Always check the event page before you go. Found a wrong price? Tell us at support@brokeandbored.app.
 ```
 
+No ticket source yet? Replace the "WHERE THE EVENTS COME FROM" paragraph with:
+
+```
+NYC Parks public events and year-round farmers markets, refreshed every morning. All five boroughs are covered.
+```
+
+If SeatGeek is live instead of (or as well as) Ticketmaster, name the one(s) that are live.
+
 ## Categories
 
 | Store | Primary | Secondary |
@@ -63,7 +73,7 @@ Prices come from organizers and can change. Always check the event page before y
 | Support URL | https://brokeandbored.app/support.html |
 | Privacy policy URL | https://brokeandbored.app/privacy.html |
 | Marketing URL (optional) | https://brokeandbored.app |
-| Support email | support@brokeandbored.app (set up as forwarding once you own the domain) |
+| Support email | support@brokeandbored.app (forwards to your Gmail) |
 | Copyright (Apple) | © 2027 Mir Hossain |
 
 ## Apple: App Privacy ("nutrition label")
@@ -130,3 +140,5 @@ Done: `store/screenshots/ios/` (1320 × 2868) and `store/screenshots/android/` (
 ```
 Broke & Bored needs no login. To test: enter NYC zip code 10001, set the budget to $10 and tap any event to see its cost breakdown. Event data comes from NYC Open Data and the Ticketmaster Discovery API and refreshes daily.
 ```
+
+No ticket source yet? End it with "Event data comes from NYC Open Data and refreshes daily." instead.

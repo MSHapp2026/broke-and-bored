@@ -22,7 +22,19 @@ export function parseHours(s) {
 }
 
 // Weekday numbers named in a string ("Wednesday & Saturday" -> [3, 6]).
-const DAY_RE = [/sun/i, /mon/i, /tue|tus/i, /wed/i, /thu/i, /fri/i, /sat/i]; // "Tusday" appears in the data
+// Whole words only, so "of each month" isn't read as Monday. "Tusday" appears in the data.
+const DAY_RE = [/\bsun/i, /\bmon(?:day|\b)/i, /\btue|\btus/i, /\bwed/i, /\bthu/i, /\bfri/i, /\bsat/i];
+const DAY_NAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ORD = ['', '1st', '2nd', '3rd', '4th', '5th'];
+// Markets are assumed closed on these dates (MM-DD), since the data has no holiday hours.
+const HOLIDAYS = ['12-25', '01-01'];
+const list = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+const clock = hm => { let h = +hm.slice(0, 2); const m = hm.slice(3), ap = h < 12 ? 'a.m.' : 'p.m.'; h = h % 12 || 12; return m === '00' ? `${h} ${ap}` : `${h}:${m} ${ap}`; };
+// "Saturdays", "Tuesdays and Saturdays", or "the 1st and 3rd Friday of each month".
+export function whenText(days, nth) {
+  if (nth.length) return `the ${list(nth.map(n => ORD[n]))} ${list(days.map(d => DAY_NAME[d]))} of each month`;
+  return list(days.map(d => DAY_NAME[d] + 's'));
+}
 export const weekdays = s => DAY_RE.map((re, i) => (re.test(s || '') ? i : -1)).filter(i => i >= 0);
 // "Friday (1st and 3rd of each month)" -> [1, 3]; empty means every week.
 export const nthWeeks = s => [...String(s || '').matchAll(/\b([1-5])(?:st|nd|rd|th)\b/g)].map(m => +m[1]);
@@ -48,12 +60,13 @@ export async function fetchFarmers({ days = 8 } = {}) {
     if (!runDays.length || !hours) continue;
     const name = clean(r.marketname);
     const borough = clean(r.borough);
+    const nth = nthWeeks(r.daysoperation);
     for (let d = 0; d < days; d++) {
       const day = new Date(base.getTime() + d * 864e5);
       if (!runDays.includes(day.getUTCDay())) continue;
-      const nth = nthWeeks(r.daysoperation);
       if (nth.length && !nth.includes(Math.ceil(day.getUTCDate() / 7))) continue;
       const date = day.toISOString().slice(0, 10);
+      if (HOLIDAYS.includes(date.slice(5))) continue;
       out.push({
         id: `fm-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}`,
         src: 'NYC Farmers Markets',
@@ -68,7 +81,7 @@ export async function fetchFarmers({ days = 8 } = {}) {
         note: ['Free to browse', /^yes/i.test(r.accepts_ebt || '') ? 'Accepts SNAP/EBT' : ''].filter(Boolean).join(' · '),
         est: false,
         url: '',
-        desc: `Farmers market open year-round, ${String(r.daysoperation).trim()}s ${String(r.hoursoperations).trim()}. Walking around is free; bring money if you want to buy food from the vendors.`
+        desc: `Farmers market, open year-round on ${whenText(runDays, nth)}, ${clock(hours[0])} to ${clock(hours[1])} Walking around is free; bring money if you want to buy food from the vendors.`
       });
     }
   }

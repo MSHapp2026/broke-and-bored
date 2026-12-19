@@ -26,6 +26,7 @@ export async function fetchNycParks() {
     const [lat, lng] = r.coordinates.split(',').map(Number);
     if (!lat || !lng) continue;
     const desc = clean(r.description);
+    const start = r.starttime.slice(0, 16), end = (r.endtime || '').slice(0, 16);
     const c = category(r.categories);
     const price = parsePrice(desc, { defaultFree: true });
     const borough = boroughFromParkId(r.parkids) || boroughFromPoint(lat, lng);
@@ -36,8 +37,8 @@ export async function fetchNycParks() {
       v: clean(r.location || r.parknames || 'NYC park'),
       borough,
       c,
-      start: r.starttime.slice(0, 16),
-      end: (r.endtime || '').slice(0, 16),
+      start,
+      end: end > start ? end : '', // a few listings end "before" they start (a typo in the source); drop that end time
       lat: +lat.toFixed(5), lng: +lng.toFixed(5),
       p: price.p, f: 0, m: minimumFor(desc, c), k: parkingFor(borough),
       note: [price.note, r.registration_url ? 'Registration required' : ''].filter(Boolean).join(' · '),

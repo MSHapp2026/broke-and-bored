@@ -7,7 +7,7 @@ on:
   workflow_dispatch:         # lets you run it by hand from the Actions tab
   push:                      # republish when the app, its pages or the pipeline change
     branches: [main]
-    paths: ["index.html", "privacy.html", "support.html", "brand/icon/**", "pipeline/**", ".github/workflows/refresh.yml"]
+    paths: ["index.html", "privacy.html", "support.html", "404.html", "robots.txt", "brand/icon/**", "brand/share/**", "brand/fonts/**", "pipeline/**", ".github/workflows/refresh.yml"]
 
 permissions:
   contents: write
@@ -58,7 +58,7 @@ jobs:
           git push
 
       - name: Collect site files
-        run: mkdir -p _site/brand && cp -r index.html privacy.html support.html 404.html robots.txt data _site/ && cp -r brand/icon brand/share _site/brand/
+        run: mkdir -p _site/brand && cp -r index.html privacy.html support.html 404.html robots.txt data _site/ && cp -r brand/icon brand/share brand/fonts _site/brand/
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

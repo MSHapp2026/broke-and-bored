@@ -18,8 +18,12 @@ export function parsePrice(text, { defaultFree = false } = {}) {
     const m = t.match(/\$(\d+(?:\.\d\d)?)/);
     return { p: 0, note: m ? `Suggested donation $${m[1]}, optional` : 'Pay what you wish', est: false };
   }
-  const labelled = t.match(/(?:admission|tickets?|ticket prices? (?:start at|from)|cost|fee|price)[^$.]{0,40}\$(\d+(?:\.\d\d)?)/i);
-  if (labelled) return { p: num(labelled[1]), note: '', est: false };
+  // "Members free, non-members $15": the public pays the non-member price.
+  const nonMember = t.match(/non-?members?[^$.]{0,20}\$(\d+(?:\.\d\d)?)/i);
+  if (nonMember) return { p: num(nonMember[1]), note: 'Non-member price', est: false };
+  // "Admission: $10". Not when the words in between say it's free ("Free admission; parking $10").
+  const labelled = t.match(/(?:admission|tickets?|ticket prices? (?:start at|from)|cost|fee|price)([^$.;]{0,40})\$(\d+(?:\.\d\d)?)/i);
+  if (labelled && !/\bfree\b/i.test(labelled[1]) && !/\bfree (?:admission|entry)\b|\badmission is free\b/i.test(t)) return { p: num(labelled[2]), note: '', est: false };
   if (/\bfree\b/i.test(t)) return { p: 0, note: '', est: false };
   const any = t.match(/\$(\d+(?:\.\d\d)?)/);
   if (any) return { p: num(any[1]), note: 'Price read from the description', est: true };
@@ -41,6 +45,7 @@ export const parkingFor = borough => PARK[borough] ?? 10;
 // Venues that are known for a drink or food minimum.
 export function minimumFor(text, category) {
   const t = clean(text);
+  if (/\bno (?:drink |food |food (?:and|&) drink |item )?minimum\b/i.test(t)) return 0;
   const m = t.match(/(one|two|1|2)[- ]drink minimum/i);
   if (m) return /two|2/i.test(m[1]) ? 16 : 8;
   const fm = t.match(/(?:food|drink|food and drink|food & drink)[^$.]{0,20}minimum[^$.]{0,20}\$(\d+)/i) || t.match(/\$(\d+)[^.]{0,20}minimum/i);

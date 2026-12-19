@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clean, parsePrice, estimateFees, parkingFor, minimumFor, boroughFromParkId } from './lib/cost.mjs';
-import { parseHours, weekdays, nthWeeks } from './sources/farmers.mjs';
+import { parseHours, weekdays, nthWeeks, whenText } from './sources/farmers.mjs';
 import { toEvent, category, fetchSeatGeek } from './sources/seatgeek.mjs';
 import { dedupe, sameEvent, titleOverlap } from './lib/dedupe.mjs';
 
@@ -159,4 +159,35 @@ test('duplicates: different shows, times or places stay separate', () => {
   // An exact repeat from one source is dropped, keeping the one with a price.
   const out = dedupe([ev({ id: 'tm-3', p: null, f: 0 }), ev({ id: 'tm-4' })]);
   assert.deepEqual(out.map(e => e.id), ['tm-4']);
+});
+
+test('farmers markets: "month" is not Monday, and descriptions read cleanly', () => {
+  assert.deepEqual(weekdays('Friday (1st and 3rd of each month)'), [5]);
+  assert.deepEqual(weekdays('Monday (1st and 3rd)'), [1]);
+  assert.deepEqual(weekdays('Mon, Wed & Fri'), [1, 3, 5]);
+  assert.equal(whenText([6], []), 'Saturdays');
+  assert.equal(whenText([2, 6], []), 'Tuesdays and Saturdays');
+  assert.equal(whenText([1, 3, 5, 6], []), 'Mondays, Wednesdays, Fridays and Saturdays');
+  assert.equal(whenText([5], [1, 3]), 'the 1st and 3rd Friday of each month');
+});
+
+test('prices: free admission, non-member prices, and "no minimum"', () => {
+  assert.equal(parsePrice('Free admission; parking is $10.').p, 0);
+  assert.equal(parsePrice('Admission is free. Optional $10 workshop kit.').p, 0);
+  assert.equal(parsePrice('Members free, non-members $15').p, 15);
+  assert.equal(parsePrice('Admission: General Admission: $10.00 Student/Senior: 10% Discount').p, 10);
+  assert.equal(parsePrice('Tickets $35. Select performances only.').p, 35);
+  assert.equal(minimumFor('No drink minimum tonight', 'Comedy'), 0);
+  assert.equal(minimumFor('Two drink minimum', 'Comedy'), 16);
+});
+
+test('duplicates: a listing with a ticket link beats a cheaper one without', () => {
+  const tm = ev({ id: 'tm-9', url: '', p: 120, f: 30 });
+  const sg = ev({ id: 'sg-9', src: 'SeatGeek', t: 'Boston Celtics at New York Knicks', p: 150, f: 37.5, url: 'https://seatgeek.com/x' });
+  for (const pair of [[tm, sg], [sg, tm]]) {
+    const out = dedupe(pair);
+    assert.equal(out.length, 1);
+    assert.equal(out[0].id, 'sg-9');
+    assert.equal(out[0].p, 150); // the price matches the page the button opens
+  }
 });

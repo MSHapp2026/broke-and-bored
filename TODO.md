@@ -1,6 +1,6 @@
 # Broke & Bored: launch checklist
 
-Status as of Dec 16, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you · ⬜ not started
+Status as of Dec 19, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you · ⬜ not started
 
 ## Done
 
@@ -19,8 +19,9 @@ Status as of Dec 16, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ✅ | Friday reminder | Opt-in setting in the phone apps: every Friday at 4 PM, "54 free things near 11211 this weekend". Scheduled on the phone itself (no server, nothing collected, store privacy answers unchanged). Tapping it opens this weekend's list. |
 | ✅ | 8. Native apps (first build) | Capacitor 9 iPhone and Android projects. Use my location, add to calendar (phone's own calendar screen), ticket pages in an in-app browser, coin icon and splash in every size, permission texts. Android test APK built and checked. iPhone build checked Dec 17, 2026: builds cleanly on GitHub's Mac (simulator build, no signing yet). |
 | ✅ | 12. Screenshots and feature graphic | 5 iPhone (1320 × 2868) and 5 Android (1080 × 1920) screenshots in `store/screenshots/`, Google feature graphic `store/feature-graphic.png`. Built from the real app by `brand/scripts/screenshots.mjs`. |
-| ✅ | 1. GitHub | Repo **MSHapp2026/broke-and-bored** (public, all rights reserved via LICENSE). Your account: two-factor sign-in on, email alerts for failed workflows. Repo: About box, topics and social preview set; Wiki and Projects tabs off; `main` protected from deletion and force pushes. Website live at https://brokeandbored.app (custom domain, HTTPS enforced) with link previews and a 404 page. **Refresh events** runs daily at 5:13 AM NY: runs 12 price and hours tests, rebuilds events, keeps a source's last good events if it comes back empty (and fails so you get an email), then publishes. **Build apps**: Android on every app change (cached downloads); iPhone by hand only. Dependabot: monthly workflow updates plus security alerts and fixes; secret scanning and push protection on. Checked Dec 16, 2026. |
+| ✅ | 1. GitHub | Repo **MSHapp2026/broke-and-bored** (public, all rights reserved via LICENSE). Your account: two-factor sign-in on, email alerts for failed workflows. Repo: About box, topics and social preview set; Wiki and Projects tabs off; `main` protected from deletion and force pushes. Website live at https://brokeandbored.app (custom domain, HTTPS enforced) with link previews and a 404 page. **Refresh events** runs daily at 5:13 AM NY: runs 21 tests (prices, fees, hours, SeatGeek, duplicates), rebuilds events, keeps a source's last good events if it comes back empty (and fails so you get an email), then publishes. **Build apps**: Android on every app change (cached downloads); iPhone by hand only. Dependabot: monthly workflow updates plus security alerts and fixes; secret scanning and push protection on. Checked Dec 16, 2026. |
 | ✅ | Marketing plan | `store/MARKETING.md`: college first (3 pilot campuses), aimed at the late-January spring semester, about $155–255 for 3 months. |
+| ✅ | Full review (Dec 19) | Rechecked all code, pages and docs. Fixed: fonts now served from our own site (no requests to Google, matching the privacy policy); a farmers market rule that read "of each month" as Monday; markets shown as open on Christmas and New Year's Day; NYC Parks listings that end "before" they start; three rare price-reading mistakes; outdated statements about event sources. |
 | ✅ | 11–13. Store listing kit | `store/LISTING.md`: name, subtitle, keywords, description, categories, App Privacy and Data safety answers, age rating, screenshot plan, review notes. |
 
 ## Waiting on you
@@ -40,12 +41,11 @@ Status as of Dec 16, 2026. ✅ done · 🟡 in progress · ⏳ waiting on you ·
 | ⬜ | Test Ticketmaster and/or SeatGeek with the real key, tune prices | 2. Key |
 | ⬜ | When SeatGeek goes live: first live run (check SeatGeek's price includes or excludes fees, so fees aren't counted twice; check the duplicate matching on real listings), then name SeatGeek in support.html, privacy.html and store/LISTING.md | SeatGeek approval |
 | ⬜ | 14. Tax and banking | Only if you charge money |
-| 🟡 | Test the iPhone build | Waiting for GitHub to give the new account a Mac machine. Fallback: Codemagic. |
 | ⬜ | Release signing: Android upload key, iPhone certificates | 5, 6 |
 | ⬜ | 15. Beta: TestFlight and Google closed test | 5, 6 |
 | ⬜ | 16. Submit for review | 15 |
 
-## Later: making money (after launch)
+## Later (after launch)
 
 | # | Item | Notes |
 |---|---|---|

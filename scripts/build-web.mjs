@@ -9,7 +9,7 @@ await rm(www, { recursive: true, force: true });
 await mkdir(www, { recursive: true });
 for (const f of ['privacy.html', 'support.html']) await cp(new URL(f, root), new URL(f, www));
 await cp(new URL('data/', root), new URL('data/', www), { recursive: true });
-await cp(new URL('brand/icon/', root), new URL('brand/icon/', www), { recursive: true });
+for (const d of ['brand/icon/', 'brand/fonts/']) await cp(new URL(d, root), new URL(d, www), { recursive: true });
 
 // The native bridge loads before the app script so the app can see window.BBNative at start.
 let html = await readFile(new URL('index.html', root), 'utf8');

@@ -29,9 +29,12 @@ export function sameEvent(a, b) {
     (norm(a.t) === norm(b.t) || titleOverlap(a.t, b.t) >= 0.6);
 }
 
-// Picks which listing to keep: the cheaper known total; on a tie or when neither has a price, the first one.
+// Picks which listing to keep: one with a ticket link beats one without (so the price shown always
+// matches the page the button opens); then the cheaper known total; on a tie, the first one.
 function merge(a, b) {
-  const [keep, other] = total(b) < total(a) ? [b, a] : [a, b];
+  const linkA = !!a.url, linkB = !!b.url;
+  const better = linkA !== linkB ? linkB : total(b) < total(a);
+  const [keep, other] = better ? [b, a] : [a, b];
   return {
     ...keep,
     v: keep.v || other.v,

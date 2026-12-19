@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "src/**", "android/**", "ios/**", "assets/**", "capacitor.config.json", "package.json", "package-lock.json"]
+    paths: ["index.html", "brand/fonts/**", "src/**", "android/**", "ios/**", "assets/**", "capacitor.config.json", "package.json", "package-lock.json"]
 
 jobs:
   android:

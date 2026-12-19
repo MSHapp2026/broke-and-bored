@@ -21,8 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Broke &amp; Bored coin in a party hat, with the line: NYC events that fit your budget">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand/fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#170f11);--ink:light-dark(#1b1320,#f6eeea);--mute:light-dark(#6b6170,#b3a7a9);
@@ -207,7 +206,7 @@ function cost(e){
 function inWhen(e){
  const d=offset(e);
  if(d<0||d>6)return false;
- if(d===0&&(e.end||e.start)<nowNY())return false;
+ if(d===0&&(e.end>e.start?e.end:e.start)<nowNY())return false;
  if(S.when==='today')return d===0;
  // The coming Fri–Sun: up to and including the next Sunday.
  if(S.when==='weekend')return [0,5,6].includes(wday(e))&&d<=(7-new Date(dayNum(nowNY())*864e5).getUTCDay())%7;
@@ -260,7 +259,7 @@ function render(){
  $('nearTitle').textContent='Just over budget';
  $('near').innerHTML=near.map(card).join('');
 }
-function open(id){
+function openEvent(id){
  const e=EV.find(x=>x.id===id);if(!e)return;
  const c=cost(e),n=S.party,isS=S.saved.includes(id),x=n>1?' × '+n:'';
  const L=[[`Ticket${x}`,(e.p||0)*n]];
@@ -270,7 +269,7 @@ function open(id){
  const left=S.budget-c.total;
  const safe=/^https?:\/\//.test(e.url)?e.url:'';
  $('panel').innerHTML=`<button class="x" id="close" aria-label="Close">×</button><span class="tag">${esc(e.c)} · ${esc(e.src)}</span>
- <h3 id="dTitle">${esc(e.t)}</h3><div class="meta"><span>${dayName(e)}, ${clock(e.start)}${e.end&&e.end.slice(0,10)===e.start.slice(0,10)?' – '+clock(e.end):''}</span><span>${esc(e.v)}${e.borough?', '+esc(e.borough):''}</span><span>${e.dist.toFixed(1)} mi away</span></div>
+ <h3 id="dTitle">${esc(e.t)}</h3><div class="meta"><span>${dayName(e)}, ${clock(e.start)}${endOf(e)?' – '+clock(endOf(e)):''}</span><span>${esc(e.v)}${e.borough?', '+esc(e.borough):''}</span><span>${e.dist.toFixed(1)} mi away</span></div>
  <p>${esc(e.desc)}</p>${e.note?`<p class="meta">${esc(e.note)}</p>`:''}
  <div class="lines">${L.map(([k,v])=>`<div class="ln"><span>${esc(k)}</span><span>$${v.toFixed(2)}</span></div>`).join('')}
  <div class="ln tot"><span>Real total</span><span>$${c.total.toFixed(2)}</span></div>
@@ -280,7 +279,7 @@ function open(id){
  ${safe?`<a class="act go" href="${esc(safe)}" target="_blank" rel="noopener">${/Registration/.test(e.note)?'Register':c.total===0?'Event page':'Get tickets'}</a>`:''}</div>`;
  $('sheet').classList.add('on');$('close').focus();
  $('close').onclick=shut;
- $('saveIt').onclick=()=>{S.saved=isS?S.saved.filter(x=>x!==id):[...S.saved,id];save();render();open(id)};
+ $('saveIt').onclick=()=>{S.saved=isS?S.saved.filter(x=>x!==id):[...S.saved,id];save();render();openEvent(id)};
  if(N)$('calIt').onclick=()=>{const st=nyEpoch(e.start),en=endOf(e)?nyEpoch(endOf(e)):st+2*36e5;N.addToCalendar({title:e.t,location:[e.v,e.borough,'NY'].filter(Boolean).join(', '),start:st,end:en,url:safe||undefined,notes:'Found on Broke & Bored'}).catch(()=>N.open(gcal(e)))};
 }
 function shut(){$('sheet').classList.remove('on')}
@@ -334,7 +333,7 @@ document.addEventListener('click',e=>{
  if(b){S.budget=+b.dataset.b;reset()}
  else if(w){S.when=w.dataset.w;reset()}
  else if(c){S.cat=c.dataset.c;reset()}
- else if(cd)open(cd.dataset.id);
+ else if(cd)openEvent(cd.dataset.id);
 });
 $('savedBtn').addEventListener('click',()=>{S.showSaved=!S.showSaved;shown=PAGE;render()});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')shut()});
