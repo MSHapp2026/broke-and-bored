@@ -1,13 +1,13 @@
 {
   "city": "New York City",
-  "generated": "2026-12-27T10:39:32.565Z",
-  "from": "2026-12-27",
-  "to": "2027-01-04",
+  "generated": "2026-12-28T10:56:50.429Z",
+  "from": "2026-12-28",
+  "to": "2027-01-05",
   "sources": {
-    "NYC Parks": 495,
-    "NYC Farmers Markets": 39,
+    "NYC Parks": 458,
+    "NYC Farmers Markets": 32,
     "Ticketmaster": 0,
     "SeatGeek": 0
   },
-  "total": 268
+  "total": 267
 }
