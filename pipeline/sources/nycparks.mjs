@@ -13,7 +13,28 @@ const MAP = [
   [/Art|Dance|Crafts/i, 'Arts'],
   [/Sports|Games/i, 'Sports']
 ];
-const category = s => (MAP.find(([re]) => re.test(s || '')) || [, 'Outdoors'])[1];
+const find = s => (MAP.find(([re]) => re.test(s || '')) || [])[1];
+// Use the listing's own tags. When it has none, read the title, then the start of the description
+// (only the start: a passing "family room" further down shouldn't make a play a family event).
+export const category = (tags, title = '', desc = '') => find(tags) || (!tags && (find(title) || find(desc.slice(0, 300)))) || 'Outdoors';
+
+// Some events list their price on only one of their dates ("Tickets $35" on one performance, nothing
+// on the rest). Give every date of the same event at the same place the price that was found,
+// instead of calling the others free.
+export function sharePrices(list) {
+  const key = e => `${e.t.toLowerCase()}|${e.v.toLowerCase()}`;
+  const known = new Map();
+  for (const e of list) if (!e._guess && e.p > 0 && !known.has(key(e))) known.set(key(e), e.p);
+  for (const e of list) {
+    if (e._guess && known.has(key(e))) {
+      e.p = known.get(key(e));
+      e.note = ['Price from another date of this event', e.note].filter(Boolean).join(' · ');
+      e.est = true;
+    }
+    delete e._guess;
+  }
+  return list;
+}
 
 export async function fetchNycParks() {
   const res = await fetch(URL);
@@ -27,8 +48,12 @@ export async function fetchNycParks() {
     if (!lat || !lng) continue;
     const desc = clean(r.description);
     const start = r.starttime.slice(0, 16), end = (r.endtime || '').slice(0, 16);
-    const c = category(r.categories);
-    const price = parsePrice(desc, { defaultFree: true });
+    const c = category(r.categories, r.title, desc);
+    // Most Parks events are free and many don't say so. Only call it free if no other date of the
+    // same event lists a price (see sharePrices).
+    const found = parsePrice(desc);
+    const guess = found.p == null;
+    const price = guess ? { p: 0, note: '', est: false } : found;
     const borough = boroughFromParkId(r.parkids) || boroughFromPoint(lat, lng);
     out.push({
       id: 'nycp-' + r.guid,
@@ -44,8 +69,9 @@ export async function fetchNycParks() {
       note: [price.note, r.registration_url ? 'Registration required' : ''].filter(Boolean).join(' · '),
       est: price.est,
       url: (r.registration_url && r.registration_url.url) || (r.link && r.link.url) || '',
-      desc: desc.length > 320 ? desc.slice(0, 317).replace(/\s\S*$/, '') + '…' : desc
+      desc: desc.length > 320 ? desc.slice(0, 317).replace(/\s\S*$/, '') + '…' : desc,
+      _guess: guess
     });
   }
-  return out;
+  return sharePrices(out);
 }

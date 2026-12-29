@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { clean, parsePrice, estimateFees, parkingFor, minimumFor, boroughFromParkId } from './lib/cost.mjs';
 import { parseHours, weekdays, nthWeeks, whenText } from './sources/farmers.mjs';
 import { toEvent, category, fetchSeatGeek } from './sources/seatgeek.mjs';
+import { category as parksCategory, sharePrices } from './sources/nycparks.mjs';
 import { dedupe, sameEvent, titleOverlap } from './lib/dedupe.mjs';
 
 test('clean strips tags and decodes entities', () => {
@@ -190,4 +191,20 @@ test('duplicates: a listing with a ticket link beats a cheaper one without', () 
     assert.equal(out[0].id, 'sg-9');
     assert.equal(out[0].p, 150); // the price matches the page the button opens
   }
+});
+
+test('NYC Parks: a price listed on one date applies to every date of the same event', () => {
+  const show = (o) => ({ t: 'A Christmas Carol at the Merchant\'s House', v: 'Merchant\'s House Museum', p: 0, note: 'Registration required', est: false, _guess: true, ...o });
+  const out = sharePrices([show({}), show({ p: 35, _guess: false }), show({}), show({ t: 'Free Yoga', v: 'Park', _guess: true })]);
+  assert.deepEqual(out.map(e => e.p), [35, 35, 35, 0]);
+  assert.equal(out[0].est, true);
+  assert.match(out[0].note, /another date/);
+  assert.equal(out[3].note, 'Registration required'); // untouched: no price anywhere, so it stays free
+  assert.ok(out.every(e => !('_guess' in e)));
+});
+
+test('NYC Parks: category from title and description when the listing has no tags', () => {
+  assert.equal(parksCategory('Fitness, Yoga'), 'Fitness');
+  assert.equal(parksCategory(undefined, 'A Christmas Carol', 'Sold-out performances of the holiday classic.'), 'Arts');
+  assert.equal(parksCategory(undefined, 'Mystery event', 'Nothing to go on.'), 'Outdoors');
 });

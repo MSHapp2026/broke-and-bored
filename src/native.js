@@ -7,6 +7,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { CapacitorCalendar } from '@ebarooni/capacitor-calendar';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { Share } from '@capacitor/share';
 
 const REMIND_IDS = [101, 102, 103, 104]; // the Friday reminders, one per upcoming Friday
 
@@ -33,6 +34,13 @@ window.BBNative = native ? {
   open(url) { return Browser.open({ url, presentationStyle: 'popover', toolbarColor: '#ff5a36' }); },
 
   ready() { SplashScreen.hide().catch(() => {}); },
+
+  // Opens the phone's own share sheet (Messages, WhatsApp, Instagram and so on). The person picks
+  // who to send it to there; the app never sees their contacts. Returns false if they cancel.
+  async share({ title, text, url }) {
+    try { await Share.share({ title, text, url, dialogTitle: 'Invite friends' }); return true; }
+    catch (e) { if (/cancel/i.test(e && e.message || '')) return false; throw e; }
+  },
 
   // Friday "free this weekend" reminders. They are scheduled on the phone itself: no server,
   // nothing sent anywhere. The app reschedules them each time it opens, with fresh counts.

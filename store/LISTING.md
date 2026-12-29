@@ -38,7 +38,9 @@ WHAT YOU GET
 • Today, this weekend or the whole week
 • Distance from any NYC zip code, or your current location
 • "Just over budget" picks when you could stretch a little
-• Save events for later and add them to your calendar
+• Save events and searches for later, with no account, email or phone number
+• Share an event or a search with friends in a tap, in any messaging app
+• Add events to your calendar
 • Optional Friday reminder with what's free near you that weekend
 • Hundreds of free events: park tours, fitness classes, holiday markets, kids' programs, concerts and more
 

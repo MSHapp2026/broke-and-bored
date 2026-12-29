@@ -102,6 +102,19 @@ main{padding-block:24px 48px}
 .sv{background:var(--soft);color:var(--ink)}
 .act{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .heart{width:18px;height:18px;vertical-align:-3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tbtn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.tbtn svg{width:17px;height:17px}
+.searches{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-6px 0 16px}
+.searches .lbl{font-size:13px;font-weight:600;color:var(--mute);margin-right:2px}
+.chip{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--soft);border-radius:99px;min-height:44px;overflow:hidden}
+.chip button{border:0;background:transparent;min-height:44px;padding:0 6px 0 14px;font-weight:600;font-size:14px}
+.chip button.rm{padding:0 12px 0 6px;font-size:18px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;z-index:20;max-width:min(92vw,480px);text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast:empty{display:none}
+.invite{margin-top:28px;background:var(--soft);border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.invite p{margin:0;font-weight:600}
+.invite .act{white-space:nowrap}.invite .act svg{width:18px;height:18px;flex:none}
 @media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s,transform .15s}.card:hover{transform:translateY(-2px)}}
 </style>
 </head>
@@ -149,17 +162,24 @@ main{padding-block:24px 48px}
 
 <main class="wrap">
  <div class="cats" id="cats" role="group" aria-label="Categories"></div>
+ <div class="searches" id="searches" role="group" aria-label="Saved searches" hidden></div>
  <div class="bar">
   <div><h2 id="count">Events</h2><p id="sub"></p></div>
-  <select class="sort" id="sort" aria-label="Sort by"><option value="cost">Cheapest first</option><option value="date">Soonest first</option><option value="dist">Nearest first</option></select>
+  <div class="tools">
+   <button class="tbtn" id="saveSearch" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save search</button>
+   <button class="tbtn" id="shareSearch" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button>
+   <select class="sort" id="sort" aria-label="Sort by"><option value="cost">Cheapest first</option><option value="date">Soonest first</option><option value="dist">Nearest first</option></select>
+  </div>
  </div>
  <div class="grid" id="list"></div>
  <section class="near" id="nearWrap"><h2 id="nearTitle"></h2><div class="grid" id="near"></div></section>
  <div id="moreWrap" style="text-align:center;margin-top:20px" hidden><button class="sort" id="more">Show more</button></div>
  <p class="note" id="srcNote">Loading New York City events…</p>
+ <div class="invite"><p>Know someone who's broke and bored? Send them the app.</p><button class="act go" id="inviteApp" type="button" style="flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Invite friends</button></div>
  <p class="note"><a href="support.html">Help and support</a> · <a href="privacy.html">Privacy policy</a></p>
 </main>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
  <div class="panel" id="panel"></div>
 </div>
@@ -193,9 +213,9 @@ const endOf=e=>e.end&&e.end.slice(0,10)===e.start.slice(0,10)&&e.end>e.start?e.e
 const plus2h=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),+s.slice(11,13)+2,+s.slice(14,16))).toISOString().slice(0,16);
 const gdate=s=>s.replace(/[-:]/g,'')+'00';
 const gcal=e=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:e.t,dates:gdate(e.start)+'/'+gdate(endOf(e)||plus2h(e.start)),ctz:'America/New_York',location:[e.v,e.borough,'NY'].filter(Boolean).join(', '),details:(e.url?e.url+'\n\n':'')+'Found on Broke & Bored'});
-let S={budget:10,zip:'10001',radius:5,when:'week',party:1,drive:false,mins:true,cat:'All',sort:'cost',saved:[],showSaved:false,fri:false};
+let S={budget:10,zip:'10001',radius:5,when:'week',party:1,drive:false,mins:true,cat:'All',sort:'cost',saved:[],showSaved:false,fri:false,searches:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('oft')||'{}'))}catch(e){}
-S.showSaved=false;if(![1,2,5,10,25].includes(S.radius))S.radius=5;
+S.showSaved=false;if(![1,2,5,10,25].includes(S.radius))S.radius=5;if(!Array.isArray(S.searches))S.searches=[];
 const save=()=>{try{localStorage.setItem('oft',JSON.stringify(S))}catch(e){}};
 
 function cost(e){
@@ -231,6 +251,8 @@ function render(){
  const cats=['All',...ORDER.filter(c=>c==='Free'||have.has(c))];
  if(!cats.includes(S.cat))S.cat='All';
  $('cats').innerHTML=cats.map(c=>`<button class="cat" data-c="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c)}</button>`).join('');
+ $('searches').hidden=!S.searches.length;
+ $('searches').innerHTML=S.searches.length?'<span class="lbl">Your searches</span>'+S.searches.map((q,i)=>`<span class="chip"><button data-q="${i}" aria-pressed="${sameSearch(q,current())}">${esc(searchLabel(q))}</button><button class="rm" data-rmq="${i}" aria-label="Remove saved search ${esc(searchLabel(q))}">×</button></span>`).join(''):'';
  if(document.activeElement!==$('zip'))$('zip').value=S.zip;
  $('radius').value=S.radius;$('party').value=S.party;$('drive').checked=S.drive;$('fri').checked=!!S.fri;$('mins').checked=S.mins;$('sort').value=S.sort;
  $('savedBtn').textContent=S.showSaved?'Back to search':`Saved (${S.saved.length})`;$('savedBtn').setAttribute('aria-pressed',S.showSaved);
@@ -276,14 +298,71 @@ function openEvent(id){
  <div class="ln"><span>${left>=0?'Left in your budget':'Over your budget by'}</span><span style="font-weight:700;color:${left>=0?'inherit':'var(--red)'}">$${Math.abs(left).toFixed(2)}</span></div></div>
  <div class="acts"><button class="act sv" id="saveIt"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 5.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z" fill="${isS?'currentColor':'none'}" stroke="currentColor" stroke-width="2"/></svg> ${isS?'Saved':'Save'}</button>
  ${N?'<button class="act sv" id="calIt">Add to calendar</button>':`<a class="act sv" href="${esc(gcal(e))}" target="_blank" rel="noopener">Add to calendar</a>`}
+ <button class="act sv" id="shareIt">Share</button>
  ${safe?`<a class="act go" href="${esc(safe)}" target="_blank" rel="noopener">${/Registration/.test(e.note)?'Register':c.total===0?'Event page':'Get tickets'}</a>`:''}</div>`;
  $('sheet').classList.add('on');$('close').focus();
  $('close').onclick=shut;
  $('saveIt').onclick=()=>{S.saved=isS?S.saved.filter(x=>x!==id):[...S.saved,id];save();render();openEvent(id)};
+ $('shareIt').onclick=()=>shareEvent(e);
  if(N)$('calIt').onclick=()=>{const st=nyEpoch(e.start),en=endOf(e)?nyEpoch(endOf(e)):st+2*36e5;N.addToCalendar({title:e.t,location:[e.v,e.borough,'NY'].filter(Boolean).join(', '),start:st,end:en,url:safe||undefined,notes:'Found on Broke & Bored'}).catch(()=>N.open(gcal(e)))};
 }
 function shut(){$('sheet').classList.remove('on')}
 const reset=()=>{shown=PAGE;save();render();planSoon()};
+
+// Saved searches: kept on this phone only, like saved events. No account, email or phone number.
+const WL={today:'Today',weekend:'Weekend',week:'This week'};
+const current=()=>({b:S.budget,z:here?'':S.zip,loc:!!here,r:S.radius,w:S.when,p:S.party,c:S.cat,d:S.drive,m:S.mins});
+const sameSearch=(a,b)=>['b','z','loc','r','w','p','c','d','m'].every(k=>a[k]===b[k]);
+const searchLabel=q=>[q.b?'$'+q.b:'Free',q.loc?'Near me':q.z,WL[q.w],q.p>1?q.p+' people':'',q.c!=='All'?q.c:''].filter(Boolean).join(' · ');
+function applySearch(q){
+ Object.assign(S,{budget:q.b,radius:q.r,when:q.w,party:q.p,cat:q.c,drive:q.d,mins:q.m,showSaved:false});
+ if(q.loc&&!here)locateMe();else if(!q.loc){S.zip=q.z;here=null;$('locMsg').textContent=''}
+ reset();
+}
+let toastT=0;
+function toast(msg){$('toast').textContent=msg;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',3500)}
+
+// Sharing and invites. The phone's own share sheet opens and the person picks who gets it, in
+// Messages, WhatsApp, Instagram or any app. We never see contacts, and nothing passes through us.
+const SITE='https://brokeandbored.app/';
+const fullDay=e=>new Date(dayNum(e.start)*864e5).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
+async function share({title,text,url}){
+ try{
+  if(N&&N.share){await N.share({title,text,url});return}
+  if(navigator.share){await navigator.share({title,text,url});return}
+ }catch(err){if(err&&err.name==='AbortError')return;if(!(N&&N.share))return copyLink(text,url);throw err}
+ copyLink(text,url);
+}
+async function copyLink(text,url){
+ try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it in a message to your friends.')}
+ catch(e){window.prompt('Copy this link and send it to your friends:',url)}
+}
+function shareEvent(e){
+ const per=(e.p||0)+e.f+e.m,price=per===0?'Free':`about ${money(Math.round(per*100)/100)} per person, all-in`;
+ share({title:e.t,text:`Want to go? ${e.t}, ${fullDay(e)} at ${clock(e.start)}${e.v?', '+e.v:''}. ${price}.`,url:SITE+'?e='+encodeURIComponent(e.id)}).catch(()=>toast('Couldn\'t open sharing. Try again.'));
+}
+function shareSearch(){
+ const q=current(),u=new URLSearchParams({b:q.b,w:q.w,r:q.r,p:q.p});
+ if(!q.loc&&/^\d{5}$/.test(q.z))u.set('z',q.z);
+ if(q.c!=='All')u.set('c',q.c);
+ const what=q.b?`$${q.b} or less`:'free';
+ share({title:'Broke & Bored',text:`Things to do in NYC for ${what}${q.p>1?' for '+q.p+' of us':''}, ${{today:'today',weekend:'this weekend',week:'this week'}[q.w]}. Pick one?`,url:SITE+'?'+u}).catch(()=>toast('Couldn\'t open sharing. Try again.'));
+}
+const inviteApp=()=>share({title:'Broke & Bored',text:'Broke & Bored shows free and cheap things to do in NYC that fit your budget, with the real total cost.',url:SITE}).catch(()=>toast('Couldn\'t open sharing. Try again.'));
+
+// A shared link opens the same search, or the same event, for the friend who gets it.
+let openOnLoad=null;
+(()=>{
+ const u=new URLSearchParams(location.search);if(![...u.keys()].length)return;
+ const int=(k,ok)=>{const v=u.get(k);if(v!=null&&/^\d+$/.test(v)&&ok(+v))return +v};
+ const b=int('b',v=>v<=100),r=int('r',v=>[1,2,5,10,25].includes(v)),p=int('p',v=>v>=1&&v<=4);
+ if(b!=null)S.budget=b;if(r!=null)S.radius=r;if(p!=null)S.party=p;
+ if(/^\d{5}$/.test(u.get('z')||''))S.zip=u.get('z');
+ if(WL[u.get('w')])S.when=u.get('w');
+ if(u.get('c'))S.cat=u.get('c'); // checked against the real categories when the list renders
+ if(u.get('e'))openOnLoad=u.get('e').slice(0,200);
+ history.replaceState(null,'',location.pathname); // tidy the address bar; the settings now live in the app
+})();
 
 // Friday reminder (phone apps only). Scheduled on the phone for the next 4 Fridays at 4 PM New York
 // time and redone every time the app opens, so the first one carries a fresh count of free events.
@@ -317,12 +396,12 @@ if(N&&N.remind){
 $('budget').addEventListener('input',e=>{S.budget=+e.target.value;reset()});
 $('zip').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,5);e.target.value=v;S.zip=v;here=null;$('locMsg').textContent='';reset()});
 const webLocate=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('no'));navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),no,{timeout:10000,maximumAge:300000})});
-$('locBtn').addEventListener('click',async()=>{
- if(here){here=null;$('locMsg').textContent='';reset();return}
+async function locateMe(){
  $('locMsg').textContent='Finding you…';
  try{here=await(N?N.locate():webLocate());$('locMsg').textContent='';reset()}
  catch(err){$('locMsg').textContent=N&&err&&err.message&&/Settings/.test(err.message)?err.message:'Couldn\'t get your location. Type a zip code instead.'}
-});
+}
+$('locBtn').addEventListener('click',()=>{if(here){here=null;$('locMsg').textContent='';reset();return}locateMe()});
 // In the phone apps, ticket and event pages open in an in-app browser.
 if(N)document.addEventListener('click',e=>{const a=e.target.closest('a[target=_blank]');if(a&&/^https?:/.test(a.href)){e.preventDefault();N.open(a.href)}},true);
 ['radius','party','sort'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=k==='sort'?e.target.value:+e.target.value;reset()}));
@@ -330,18 +409,30 @@ if(N)document.addEventListener('click',e=>{const a=e.target.closest('a[target=_b
 $('more').addEventListener('click',()=>{shown+=PAGE;render()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-b]'),w=e.target.closest('[data-w]'),c=e.target.closest('[data-c]'),cd=e.target.closest('.card');
- if(b){S.budget=+b.dataset.b;reset()}
+ const q=e.target.closest('[data-q]'),rq=e.target.closest('[data-rmq]');
+ if(q){const s=S.searches[+q.dataset.q];if(s)applySearch(s)}
+ else if(rq){S.searches.splice(+rq.dataset.rmq,1);save();render();toast('Search removed.')}
+ else if(b){S.budget=+b.dataset.b;reset()}
  else if(w){S.when=w.dataset.w;reset()}
  else if(c){S.cat=c.dataset.c;reset()}
  else if(cd)openEvent(cd.dataset.id);
 });
 $('savedBtn').addEventListener('click',()=>{S.showSaved=!S.showSaved;shown=PAGE;render()});
+$('saveSearch').addEventListener('click',()=>{
+ const q=current();
+ if(!q.loc&&!/^\d{5}$/.test(q.z))return toast('Enter a zip code first.');
+ if(S.searches.some(x=>sameSearch(x,q)))return toast('This search is already saved.');
+ S.searches=[q,...S.searches].slice(0,8);save();render();toast('Search saved on this phone. Tap it any time.');
+});
+$('shareSearch').addEventListener('click',shareSearch);
+$('inviteApp').addEventListener('click',inviteApp);
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 render();
 const getAll=base=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),base?6000:20000);return Promise.all(['data/events.json','data/zips.json','data/meta.json'].map(u=>fetch(base+u,{signal:c.signal,cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).finally(()=>clearTimeout(t))};
 (N?getAll(REMOTE).catch(()=>getAll('')):getAll(''))
- .then(([ev,z,m])=>{EV=ev;ZIPS=z;META=m;loaded=true;const ids=new Set(ev.map(e=>e.id));S.saved=S.saved.filter(i=>ids.has(i));render();plan()})
+ .then(([ev,z,m])=>{EV=ev;ZIPS=z;META=m;loaded=true;const ids=new Set(ev.map(e=>e.id));S.saved=S.saved.filter(i=>ids.has(i));render();plan();
+  if(openOnLoad){if(ids.has(openOnLoad))openEvent(openOnLoad);else toast('That event already happened or is no longer listed. Here\'s what\'s on now.');openOnLoad=null}})
  .catch(()=>{failed=true;render()})
  .finally(()=>N&&N.ready());
 }
