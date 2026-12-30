@@ -434,8 +434,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 render();
 const getAll=base=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),base?6000:20000);return Promise.all(['data/events.json','data/zips.json','data/meta.json'].map(u=>fetch(base+u,{signal:c.signal,cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).finally(()=>clearTimeout(t))};
 (N?getAll(REMOTE).catch(()=>getAll('')):getAll(''))
- .then(([ev,z,m])=>{EV=ev;ZIPS=z;META=m;loaded=true;const ids=new Set(ev.map(e=>e.id));S.saved=S.saved.filter(i=>ids.has(i));render();plan();
-  if(openOnLoad){if(ids.has(openOnLoad))openEvent(openOnLoad);else toast('That event already happened or is no longer listed. Here\'s what\'s on now.');openOnLoad=null}})
+ .then(([ev,z,m])=>{EV=ev;ZIPS=z;META=m;loaded=true;const ids=new Set(ev.map(e=>e.id)),AL=new Map();ev.forEach(e=>(e.alt||[]).forEach(a=>AL.set(a,e.id)));const rid=i=>ids.has(i)?i:AL.get(i);S.saved=[...new Set(S.saved.map(rid).filter(Boolean))];save();render();plan();
+  if(openOnLoad){if(rid(openOnLoad))openEvent(rid(openOnLoad));else toast('That event already happened or is no longer listed. Here\'s what\'s on now.');openOnLoad=null}})
  .catch(()=>{failed=true;render()})
  .finally(()=>N&&N.ready());
 }

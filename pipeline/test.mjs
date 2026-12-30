@@ -7,7 +7,7 @@ import { parseHours, weekdays, nthWeeks, whenText } from './sources/farmers.mjs'
 import { toEvent, category, fetchSeatGeek, checkedPrice } from './sources/seatgeek.mjs';
 import { category as parksCategory, sharePrices } from './sources/nycparks.mjs';
 import { geohash } from './sources/ticketmaster.mjs';
-import { dedupe, sameEvent, titleOverlap } from './lib/dedupe.mjs';
+import { dedupe, sameEvent, titleOverlap, isAddOn } from './lib/dedupe.mjs';
 
 test('clean strips tags and decodes entities', () => {
   assert.equal(clean('<p>Rock &amp; Roll&nbsp;Night</p>'), 'Rock & Roll Night');
@@ -153,7 +153,7 @@ test('duplicates: same show on Ticketmaster and SeatGeek becomes one, the cheape
 
 test('duplicates: different shows, times or places stay separate', () => {
   const a = ev({ id: 'tm-1' });
-  assert.equal(dedupe([a, ev({ id: 'sg-1', src: 'SeatGeek', start: '2026-12-20T20:00' })]).length, 2);       // other time
+  assert.equal(dedupe([a, ev({ id: 'sg-1', src: 'SeatGeek', start: '2026-12-20T21:30' })]).length, 2);       // a later show that night
   assert.equal(dedupe([a, ev({ id: 'sg-2', src: 'SeatGeek', lat: 40.70, lng: -73.99 })]).length, 2);          // other place
   assert.equal(dedupe([a, ev({ id: 'sg-3', src: 'SeatGeek', t: 'Holiday Jazz Orchestra' })]).length, 2);     // other show
   // Two different shows from one source at the same time and place are both kept.
@@ -225,4 +225,41 @@ test('SeatGeek: only sane resale prices are shown', () => {
   assert.equal(checkedPrice({ lowest_price: 9000, average_price: 12000 }), null);    // not a real option
   assert.equal(checkedPrice(undefined), null);
   assert.equal(toEvent(sgRaw({ stats: { lowest_price: 89, listing_count: 0 } })).p, null);
+});
+
+test('duplicates: doors and show time from two sellers are one event', () => {
+  const out = dedupe([ev({ id: 'tm-5', start: '2026-12-20T19:00' }), ev({ id: 'sg-5', src: 'SeatGeek', start: '2026-12-20T19:30', p: 99, f: 24.75 })]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].p, 99);
+  // An early and a late show 2 hours apart stay separate, and each merges with its own match.
+  const two = dedupe([ev({ id: 'tm-6', start: '2026-12-20T19:00' }), ev({ id: 'tm-7', start: '2026-12-20T21:30' }),
+    ev({ id: 'sg-7', src: 'SeatGeek', start: '2026-12-20T21:30' }), ev({ id: 'sg-6', src: 'SeatGeek', start: '2026-12-20T19:15' })]);
+  assert.equal(two.length, 2);
+  assert.deepEqual(two.map(e => e.alt).sort(), [['sg-6', 'tm-6'], ['sg-7', 'tm-7']]);
+});
+
+test('duplicates: parking, upgrades and packages are not events', () => {
+  for (const t of ['Parking: Knicks vs. Celtics', 'Knicks vs. Celtics - VIP Package', 'Premium Seat Upgrade', 'Meet & Greet Add-On'])
+    assert.ok(isAddOn(ev({ t })), t);
+  assert.ok(!isAddOn(ev({ t: 'New York Knicks vs. Boston Celtics' })));
+  assert.ok(!isAddOn(ev({ src: 'NYC Parks', t: 'Parking lot farmers market' }))); // only sellers' listings
+  assert.equal(dedupe([ev({ id: 'tm-8' }), ev({ id: 'tm-8p', t: 'Parking Pass: Knicks vs. Celtics' })]).length, 1);
+});
+
+test('duplicates: one seller listing a show twice with a tag', () => {
+  const out = dedupe([ev({ id: 'tm-10', t: 'Comedy Night (21+)', p: 25 }), ev({ id: 'tm-11', t: 'Comedy Night', p: 20 })]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].p, 20);
+  // Different shows at the same time are kept, and Parks listings are never merged this way.
+  assert.equal(dedupe([ev({ id: 'tm-12', t: 'Comedy Night' }), ev({ id: 'tm-13', t: 'Comedy Night Late' })]).length, 2);
+  const parks = o => ev({ src: 'NYC Parks', ...o });
+  assert.equal(dedupe([parks({ id: 'p1', t: 'Storytime (English)' }), parks({ id: 'p2', t: 'Storytime (Spanish)' })]).length, 2);
+});
+
+test('duplicates: a merged event keeps the same id whichever seller is cheaper', () => {
+  const day1 = dedupe([ev({ id: 'tm-20', p: 50 }), ev({ id: 'sg-20', src: 'SeatGeek', p: 40 })]);
+  const day2 = dedupe([ev({ id: 'tm-20', p: 30 }), ev({ id: 'sg-20', src: 'SeatGeek', p: 40 })]);
+  assert.equal(day1[0].id, day2[0].id);
+  assert.equal(day1[0].src, 'SeatGeek'); assert.equal(day2[0].src, 'Ticketmaster');
+  assert.deepEqual(day2[0].alt, ['sg-20', 'tm-20']);
 });
