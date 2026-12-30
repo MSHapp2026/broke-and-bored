@@ -6,6 +6,7 @@ import { clean, parsePrice, estimateFees, parkingFor, minimumFor, boroughFromPar
 import { parseHours, weekdays, nthWeeks, whenText } from './sources/farmers.mjs';
 import { toEvent, category, fetchSeatGeek } from './sources/seatgeek.mjs';
 import { category as parksCategory, sharePrices } from './sources/nycparks.mjs';
+import { geohash } from './sources/ticketmaster.mjs';
 import { dedupe, sameEvent, titleOverlap } from './lib/dedupe.mjs';
 
 test('clean strips tags and decodes entities', () => {
@@ -207,4 +208,9 @@ test('NYC Parks: category from title and description when the listing has no tag
   assert.equal(parksCategory('Fitness, Yoga'), 'Fitness');
   assert.equal(parksCategory(undefined, 'A Christmas Carol', 'Sold-out performances of the holiday classic.'), 'Arts');
   assert.equal(parksCategory(undefined, 'Mystery event', 'Nothing to go on.'), 'Outdoors');
+});
+
+test('Ticketmaster: geohash for the geoPoint search', () => {
+  assert.equal(geohash(57.64911, 10.40744, 11), 'u4pruydqqvj'); // the standard reference example
+  assert.equal(geohash(40.7306, -73.9352, 5), 'dr5rt');          // central NYC
 });
