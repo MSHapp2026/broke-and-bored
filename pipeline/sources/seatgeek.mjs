@@ -19,6 +19,18 @@ export function category(e) {
 }
 const CITY = { 'New York': 'Manhattan', Manhattan: 'Manhattan', Brooklyn: 'Brooklyn', Bronx: 'Bronx', 'Staten Island': 'Staten Island' };
 
+// stats.lowest_price is the cheapest ticket listed when we checked (often resale). Resale prices move
+// by the hour, so only trust it when it looks sane; otherwise show the price as unknown (the app then
+// hides the event rather than show a wrong price).
+export function checkedPrice(stats = {}) {
+  const low = +stats.lowest_price, avg = +stats.average_price, n = stats.listing_count;
+  if (!(low >= 1)) return null;                 // missing, zero or a placeholder like $0.01
+  if (n === 0) return null;                     // nothing actually for sale right now
+  if (avg > 0 && low > avg) return null;        // lowest above average: the numbers don't agree
+  if (low > 5000) return null;                  // not a real budget option, likely a data error
+  return Math.round(low * 100) / 100;
+}
+
 // Turns one SeatGeek event into our event shape, or null if it can't be shown.
 export function toEvent(e) {
   if (!e || e.date_tbd || e.datetime_tbd || !e.datetime_local) return null;
@@ -27,9 +39,7 @@ export function toEvent(e) {
   const lat = +v.location?.lat, lng = +v.location?.lon;
   if (!lat || !lng) return null;
   const c = category(e);
-  // stats.lowest_price is the cheapest ticket listed right now (often resale), or null when none are listed.
-  const low = e.stats?.lowest_price;
-  const p = low > 0 ? Math.round(low * 100) / 100 : null;
+  const p = checkedPrice(e.stats);
   const borough = CITY[v.city] || (v.state === 'NY' ? boroughFromPoint(lat, lng) : null);
   const text = clean(e.description || '');
   const time = e.time_tbd ? '19:00' : e.datetime_local.slice(11, 16);
@@ -44,7 +54,7 @@ export function toEvent(e) {
     end: '',
     lat: +lat.toFixed(5), lng: +lng.toFixed(5),
     p, f: estimateFees(p, 'seatgeek'), m: minimumFor(text, c), k: parkingFor(borough),
-    note: p == null ? 'Price not listed yet' : 'Lowest listed price right now (may be resale); fees estimated',
+    note: p == null ? 'Price not listed yet' : 'Lowest price listed when we checked (may be resale); fees estimated',
     est: true,
     url: e.url || '',
     desc: text.length > 320 ? text.slice(0, 317).replace(/\s\S*$/, '') + '…' : text

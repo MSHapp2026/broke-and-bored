@@ -233,11 +233,14 @@ function inWhen(e){
  return true;
 }
 const estd=e=>e.est||e.f>0||(S.drive&&e.k>0)||(S.mins&&e.m>0);
+// Ticket sellers' prices change (dynamic pricing, resale), so their events carry a small disclosure.
+const moves=e=>(e.src==='Ticketmaster'||e.src==='SeatGeek')&&e.p>0;
+const checkedAt=()=>META?new Date(META.generated).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'today';
 function card(e){
  const c=cost(e),left=Math.round((S.budget-c.total)*100)/100;
  const badge=c.total===0?'<span class="left free">Free</span>':left>=0?`<span class="left">$${left%1?left.toFixed(2):left} left</span>`:`<span class="left" style="background:var(--soft);color:var(--ink)">${money(-left)} over</span>`;
  const isS=S.saved.includes(e.id);
- return `<button class="card" data-id="${esc(e.id)}"><div class="stub"><div class="price">${c.total===0?'Free':money(c.total)}<small>${S.party>1?'total for '+S.party:'all-in'}${estd(e)&&c.total?' · estimated':''}</small></div>${badge}</div>
+ return `<button class="card" data-id="${esc(e.id)}"><div class="stub"><div class="price">${c.total===0?'Free':money(c.total)}<small>${S.party>1?'total for '+S.party:'all-in'}${estd(e)&&c.total?' · estimated':''}${moves(e)?' · may change':''}</small></div>${badge}</div>
  <div class="body"><span class="tag">${esc(e.c)}${isS?' · saved':''}</span><h3>${esc(e.t)}</h3><div class="meta"><span>${dayName(e)}, ${clock(e.start)}</span><span>${esc(e.v)}</span><span>${e.dist.toFixed(1)} mi</span></div></div></button>`;
 }
 function render(){
@@ -292,7 +295,7 @@ function openEvent(id){
  const safe=/^https?:\/\//.test(e.url)?e.url:'';
  $('panel').innerHTML=`<button class="x" id="close" aria-label="Close">×</button><span class="tag">${esc(e.c)} · ${esc(e.src)}</span>
  <h3 id="dTitle">${esc(e.t)}</h3><div class="meta"><span>${dayName(e)}, ${clock(e.start)}${endOf(e)?' – '+clock(endOf(e)):''}</span><span>${esc(e.v)}${e.borough?', '+esc(e.borough):''}</span><span>${e.dist.toFixed(1)} mi away</span></div>
- <p>${esc(e.desc)}</p>${e.note?`<p class="meta">${esc(e.note)}</p>`:''}
+ <p>${esc(e.desc)}</p>${e.note?`<p class="meta">${esc(e.note)}</p>`:''}${moves(e)?`<p class="meta">Ticket prices can change at any time${e.src==='SeatGeek'?', and resale prices change often':''}. Last checked ${esc(checkedAt())}. Check the final price before you buy.</p>`:''}
  <div class="lines">${L.map(([k,v])=>`<div class="ln"><span>${esc(k)}</span><span>$${v.toFixed(2)}</span></div>`).join('')}
  <div class="ln tot"><span>Real total</span><span>$${c.total.toFixed(2)}</span></div>
  <div class="ln"><span>${left>=0?'Left in your budget':'Over your budget by'}</span><span style="font-weight:700;color:${left>=0?'inherit':'var(--red)'}">$${Math.abs(left).toFixed(2)}</span></div></div>
@@ -338,7 +341,7 @@ async function copyLink(text,url){
  catch(e){window.prompt('Copy this link and send it to your friends:',url)}
 }
 function shareEvent(e){
- const per=(e.p||0)+e.f+e.m,price=per===0?'Free':`about ${money(Math.round(per*100)/100)} per person, all-in`;
+ const per=(e.p||0)+e.f+e.m,price=per===0?'Free':`About ${money(Math.round(per*100)/100)} per person, all-in${moves(e)?' (ticket prices can change)':''}`;
  share({title:e.t,text:`Want to go? ${e.t}, ${fullDay(e)} at ${clock(e.start)}${e.v?', '+e.v:''}. ${price}.`,url:SITE+'?e='+encodeURIComponent(e.id)}).catch(()=>toast('Couldn\'t open sharing. Try again.'));
 }
 function shareSearch(){

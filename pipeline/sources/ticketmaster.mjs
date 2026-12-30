@@ -71,7 +71,7 @@ export async function fetchTicketmaster({ days = 8, key = process.env.TICKETMAST
           end: '',
           lat: +lat.toFixed(5), lng: +lng.toFixed(5),
           p, f: estimateFees(p, 'ticketmaster'), m: minimumFor(text, c), k: parkingFor(borough),
-          note: p == null ? 'Price not listed yet' : 'Lowest listed price; fees estimated',
+          note: p == null ? 'Price not listed yet' : 'Lowest price listed when we checked; fees estimated',
           est: true,
           url: e.url || '',
           desc: text.length > 320 ? text.slice(0, 317).replace(/\s\S*$/, '') + '…' : text

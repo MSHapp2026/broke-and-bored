@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clean, parsePrice, estimateFees, parkingFor, minimumFor, boroughFromParkId } from './lib/cost.mjs';
 import { parseHours, weekdays, nthWeeks, whenText } from './sources/farmers.mjs';
-import { toEvent, category, fetchSeatGeek } from './sources/seatgeek.mjs';
+import { toEvent, category, fetchSeatGeek, checkedPrice } from './sources/seatgeek.mjs';
 import { category as parksCategory, sharePrices } from './sources/nycparks.mjs';
 import { geohash } from './sources/ticketmaster.mjs';
 import { dedupe, sameEvent, titleOverlap } from './lib/dedupe.mjs';
@@ -213,4 +213,16 @@ test('NYC Parks: category from title and description when the listing has no tag
 test('Ticketmaster: geohash for the geoPoint search', () => {
   assert.equal(geohash(57.64911, 10.40744, 11), 'u4pruydqqvj'); // the standard reference example
   assert.equal(geohash(40.7306, -73.9352, 5), 'dr5rt');          // central NYC
+});
+
+test('SeatGeek: only sane resale prices are shown', () => {
+  assert.equal(checkedPrice({ lowest_price: 42, average_price: 80, listing_count: 120 }), 42);
+  assert.equal(checkedPrice({ lowest_price: 42.555 }), 42.56);
+  assert.equal(checkedPrice({ lowest_price: null }), null);
+  assert.equal(checkedPrice({ lowest_price: 0.01 }), null);                         // placeholder
+  assert.equal(checkedPrice({ lowest_price: 42, listing_count: 0 }), null);          // nothing for sale
+  assert.equal(checkedPrice({ lowest_price: 120, average_price: 80 }), null);        // numbers disagree
+  assert.equal(checkedPrice({ lowest_price: 9000, average_price: 12000 }), null);    // not a real option
+  assert.equal(checkedPrice(undefined), null);
+  assert.equal(toEvent(sgRaw({ stats: { lowest_price: 89, listing_count: 0 } })).p, null);
 });
