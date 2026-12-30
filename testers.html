@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Become an early tester · Broke &amp; Bored</title>
+<meta name="description" content="Help launch Broke &amp; Bored, the app that finds NYC events that fit your budget. Android testers get the app first, free.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Broke &amp; Bored">
+<meta property="og:title" content="Test Broke &amp; Bored before anyone else">
+<meta property="og:description" content="We need Android testers in NYC. Get the app first, free, and help us launch. Takes 2 minutes to sign up.">
+<meta property="og:url" content="https://brokeandbored.app/testers.html">
+<meta property="og:image" content="https://brokeandbored.app/brand/share/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="brand/icon/favicon-32.png">
+<link rel="apple-touch-icon" href="brand/icon/apple-touch-icon.png">
+<meta name="theme-color" content="#ff5a36">
+<link rel="stylesheet" href="brand/fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170f11);--ink:light-dark(#1b1320,#f6eeea);--mute:light-dark(#5f5563,#b3a7a9);--red:light-dark(#ff5a36,#d9411f);--soft:light-dark(#fff3ef,#2a1b1d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:32px max(16px,5vw)}
+header a{color:#fff;font-weight:600;text-decoration:none}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.1}
+h1{font-size:clamp(32px,6vw,48px);margin:12px 0 8px}
+header p{margin:0;font-size:19px;max-width:640px}
+main{max-width:720px;margin:0 auto;padding:32px max(16px,5vw) 64px}
+h2{font-size:22px;margin:32px 0 8px}
+.box{background:var(--soft);border-radius:16px;padding:20px}
+.box p{margin:4px 0}
+ol{padding-left:22px}li{margin:6px 0}
+a{color:var(--red)}
+.cta{display:inline-block;background:var(--red);color:#fff;font:700 18px/1 Archivo,system-ui,sans-serif;padding:16px 22px;border-radius:999px;text-decoration:none;margin:12px 0 4px}
+.cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.small{color:var(--mute);font-size:15px}
+code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:15px;word-break:break-all}
+button.link{background:none;border:0;padding:0;color:var(--red);font:inherit;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Broke &amp; Bored</a><h1>Test the app before anyone else</h1>
+<p>Broke &amp; Bored finds NYC events that fit your budget, with the real total cost before you go. We need Android testers to launch on Google Play. It's free and takes 2 minutes to sign up.</p></header>
+<main>
+<div class="box">
+<p><strong>You'll need:</strong> an Android phone and the Gmail address you use for the Google Play Store.</p>
+<a class="cta" id="signup" href="mailto:hello@brokeandbored.app?subject=Android%20tester%20sign-up&amp;body=Hi!%20I'd%20like%20to%20test%20Broke%20%26%20Bored%20on%20Android.%0A%0AMy%20Google%20Play%20Gmail%20(if%20different%20from%20this%20email)%3A%20%0AMy%20NYC%20borough%20(optional)%3A%20%0A">Sign me up by email</a>
+<p class="small">This opens your email app with a short message ready to send. Send it from your Gmail if you can.</p>
+<p class="small">No email app? Send any message to <code>hello@brokeandbored.app</code> with the subject "Android tester". <button class="link" id="copy" type="button">Copy the address</button></p>
+</div>
+
+<h2>What happens next</h2>
+<ol>
+<li>We add your Gmail to the test list and email you an invite link.</li>
+<li>Open the link on your phone and install Broke &amp; Bored from the Play Store.</li>
+<li><strong>Keep the app installed for 14 days.</strong> Google requires this before an app can launch, so this part really helps.</li>
+<li>Use it a few times: find something to do this weekend, save an event, share one with a friend.</li>
+<li>Tell us what's confusing, broken or missing. Just reply to our email.</li>
+</ol>
+
+<h2>What's in it for you</h2>
+<p>You get the app first, you help shape it, and your name goes in our thank-you list at launch if you'd like. It's free, with no ads and no account.</p>
+
+<h2>Have an iPhone?</h2>
+<p>Sign up anyway and say so in your email. iPhone testing comes a little later through Apple's TestFlight app, and we'll invite you then.</p>
+
+<h2>Your email</h2>
+<p>We use your email only to invite you to the test and to read your feedback. Google Play sees the Gmail you sign up with, because it controls who can install test apps. We never sell or share it, and we delete the test list after launch. Ask us any time to be removed. See our <a href="privacy.html">privacy policy</a>.</p>
+
+<h2>Know someone in NYC with an Android phone?</h2>
+<p>Send them this page: <code>brokeandbored.app/testers.html</code> <button class="link" id="share" type="button">Share it</button></p>
+</main>
+<script>
+const say=(b,t)=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2500)};
+const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t);say(b,'Copied')}catch{window.prompt('Copy this:',t)}};
+document.getElementById('copy').onclick=e=>copy('hello@brokeandbored.app',e.target);
+document.getElementById('share').onclick=async e=>{const url='https://brokeandbored.app/testers.html';
+ const d={title:'Test Broke & Bored',text:'This app finds NYC events that fit your budget. They need Android testers. Want to try it first?',url};
+ if(navigator.share){try{await navigator.share(d)}catch{}}else copy(d.text+' '+url,e.target)};
+</script>
+</body>
+</html>
