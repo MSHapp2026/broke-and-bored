@@ -1,7 +1,7 @@
 // SeatGeek API (v2): concerts, sports, comedy and theater across NYC, often with resale prices.
 // Needs a free client ID from SeatGeek's developer portal in SEATGEEK_CLIENT_ID. Without one this source is skipped.
 // We ask for the whole week near NYC in pages of 100, so a build uses about 5–15 calls.
-import { clean, estimateFees, parkingFor, minimumFor, boroughFromPoint } from '../lib/cost.mjs';
+import { clean, parkingFor, minimumFor, boroughFromPoint } from '../lib/cost.mjs';
 
 const BASE = 'https://api.seatgeek.com/2/events';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -19,16 +19,24 @@ export function category(e) {
 }
 const CITY = { 'New York': 'Manhattan', Manhattan: 'Manhattan', Brooklyn: 'Brooklyn', Bronx: 'Bronx', 'Staten Island': 'Staten Island' };
 
-// stats.lowest_price is the cheapest ticket listed when we checked (often resale). Resale prices move
-// by the hour, so only trust it when it looks sane; otherwise show the price as unknown (the app then
-// hides the event rather than show a wrong price).
+// stats.lowest_price is the cheapest ticket listed when we checked (often resale), and it already
+// includes SeatGeek's fees; stats.lowest_sg_base_price is the same ticket before fees. (Seen in real
+// API responses, e.g. lowest_price 161 with lowest_sg_base_price 131; to confirm on the first live run.)
+// So: ticket = base price, fees = the difference, and no fee estimate on top. Resale prices move by the
+// hour, so only trust them when they look sane; otherwise the price is unknown (the app then hides the
+// event rather than show a wrong price). Returns { p, f, fx } or null.
+const r2 = n => Math.round(n * 100) / 100;
 export function checkedPrice(stats = {}) {
-  const low = +stats.lowest_price, avg = +stats.average_price, n = stats.listing_count;
+  stats = stats || {};
+  const low = +stats.lowest_price, base = +stats.lowest_sg_base_price, avg = +stats.average_price;
+  const n = stats.listing_count ?? stats.visible_listing_count;
   if (!(low >= 1)) return null;                 // missing, zero or a placeholder like $0.01
   if (n === 0) return null;                     // nothing actually for sale right now
-  if (avg > 0 && low > avg) return null;        // lowest above average: the numbers don't agree
+  if (avg > 0 && low > avg * 1.5) return null;  // lowest far above average: the numbers don't agree
   if (low > 5000) return null;                  // not a real budget option, likely a data error
-  return Math.round(low * 100) / 100;
+  // Base price that fits under the all-in price, with fees of at most 60%: split it.
+  if (base >= 1 && base <= low && low <= base * 1.6) return { p: r2(base), f: r2(low - base), fx: 1 };
+  return { p: r2(low), f: 0, fx: 1 };           // all-in price only: fees are already inside it
 }
 
 // Turns one SeatGeek event into our event shape, or null if it can't be shown.
@@ -39,10 +47,10 @@ export function toEvent(e) {
   const lat = +v.location?.lat, lng = +v.location?.lon;
   if (!lat || !lng) return null;
   const c = category(e);
-  const p = checkedPrice(e.stats);
+  const pr = checkedPrice(e.stats), p = pr ? pr.p : null;
   const borough = CITY[v.city] || (v.state === 'NY' ? boroughFromPoint(lat, lng) : null);
   const text = clean(e.description || '');
-  const time = e.time_tbd ? '19:00' : e.datetime_local.slice(11, 16);
+  const tba = !!e.time_tbd, time = tba ? '19:00' : e.datetime_local.slice(11, 16);
   return {
     id: 'sg-' + e.id,
     src: 'SeatGeek',
@@ -51,10 +59,11 @@ export function toEvent(e) {
     borough: borough || v.city || '',
     c,
     start: `${e.datetime_local.slice(0, 10)}T${time}`,
+    ...(tba ? { tba: 1 } : {}),
     end: '',
     lat: +lat.toFixed(5), lng: +lng.toFixed(5),
-    p, f: estimateFees(p, 'seatgeek'), m: minimumFor(text, c), k: parkingFor(borough),
-    note: p == null ? 'Price not listed yet' : 'Lowest price listed when we checked (may be resale); fees estimated',
+    p, f: pr ? pr.f : 0, ...(pr ? { fx: 1 } : {}), m: minimumFor(text, c), k: parkingFor(borough),
+    note: p == null ? 'Price not listed yet' : 'Lowest price listed when we checked (may be resale); fees from SeatGeek',
     est: true,
     url: e.url || '',
     desc: text.length > 320 ? text.slice(0, 317).replace(/\s\S*$/, '') + '…' : text

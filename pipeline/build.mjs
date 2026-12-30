@@ -35,7 +35,8 @@ const stale = [];
 for (const [name] of SOURCES) {
   const had = before.meta?.sources?.[name] || 0;
   if (counts[name] === 0 && had >= MIN_SOURCE) {
-    const kept = before.events.filter(e => e.src === name);
+    // Without other sellers' offers from yesterday: those come fresh from today's listings.
+    const kept = before.events.filter(e => e.src === name).map(({ also, ...e }) => e);
     all.push(...kept);
     counts[name] = kept.length; // so tomorrow still knows this source normally has events
     stale.push(name);

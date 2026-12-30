@@ -200,6 +200,7 @@ const dayNum=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
 const offset=e=>dayNum(e.start)-dayNum(nowNY());
 const wday=e=>new Date(dayNum(e.start)*864e5).getUTCDay();
 const dayName=e=>{const d=offset(e);return d===0?'Today':d===1?'Tomorrow':new Date(dayNum(e.start)*864e5).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})};
+const when=e=>e.tba?'time TBA':clock(e.start);
 const clock=s=>{let h=+s.slice(11,13),m=s.slice(14,16);const ap=h<12?'AM':'PM';h=h%12||12;return `${h}:${m} ${ap}`};
 const miles=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 3958.8*2*Math.asin(Math.sqrt(x))};
 
@@ -215,7 +216,7 @@ const gdate=s=>s.replace(/[-:]/g,'')+'00';
 const gcal=e=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:e.t,dates:gdate(e.start)+'/'+gdate(endOf(e)||plus2h(e.start)),ctz:'America/New_York',location:[e.v,e.borough,'NY'].filter(Boolean).join(', '),details:(e.url?e.url+'\n\n':'')+'Found on Broke & Bored'});
 let S={budget:10,zip:'10001',radius:5,when:'week',party:1,drive:false,mins:true,cat:'All',sort:'cost',saved:[],showSaved:false,fri:false,searches:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('oft')||'{}'))}catch(e){}
-S.showSaved=false;if(![1,2,5,10,25].includes(S.radius))S.radius=5;if(!Array.isArray(S.searches))S.searches=[];
+S.showSaved=false;if(![1,2,5,10,25].includes(S.radius))S.radius=5;if(!Array.isArray(S.searches))S.searches=[];if(!S.alts||typeof S.alts!=='object'||Array.isArray(S.alts))S.alts={};
 const save=()=>{try{localStorage.setItem('oft',JSON.stringify(S))}catch(e){}};
 
 function cost(e){
@@ -241,7 +242,7 @@ function card(e){
  const badge=c.total===0?'<span class="left free">Free</span>':left>=0?`<span class="left">$${left%1?left.toFixed(2):left} left</span>`:`<span class="left" style="background:var(--soft);color:var(--ink)">${money(-left)} over</span>`;
  const isS=S.saved.includes(e.id);
  return `<button class="card" data-id="${esc(e.id)}"><div class="stub"><div class="price">${c.total===0?'Free':money(c.total)}<small>${S.party>1?'total for '+S.party:'all-in'}${estd(e)&&c.total?' · estimated':''}${moves(e)?' · may change':''}</small></div>${badge}</div>
- <div class="body"><span class="tag">${esc(e.c)}${isS?' · saved':''}</span><h3>${esc(e.t)}</h3><div class="meta"><span>${dayName(e)}, ${clock(e.start)}</span><span>${esc(e.v)}</span><span>${e.dist.toFixed(1)} mi</span></div></div></button>`;
+ <div class="body"><span class="tag">${esc(e.c)}${isS?' · saved':''}</span><h3>${esc(e.t)}</h3><div class="meta"><span>${dayName(e)}, ${when(e)}</span><span>${esc(e.v)}</span><span>${e.dist.toFixed(1)} mi</span></div></div></button>`;
 }
 function render(){
  const z=here?[here.lat,here.lng]:ZIPS[S.zip],valid=!!here||/^\d{5}$/.test(S.zip);
@@ -288,14 +289,14 @@ function openEvent(id){
  const e=EV.find(x=>x.id===id);if(!e)return;
  const c=cost(e),n=S.party,isS=S.saved.includes(id),x=n>1?' × '+n:'';
  const L=[[`Ticket${x}`,(e.p||0)*n]];
- if(e.f)L.push([`Service fees, estimated${x}`,e.f*n]);
+ if(e.f)L.push([`Service fees${e.fx?'':', estimated'}${x}`,e.f*n]);
  if(e.m)L.push([`Food or drink minimum${x}${S.mins?'':' (not counted)'}`,S.mins?e.m*n:0]);
  if(e.k)L.push([`Parking, estimated${S.drive?'':' (not driving)'}`,S.drive?c.park:0]);
  const left=S.budget-c.total;
  const safe=/^https?:\/\//.test(e.url)?e.url:'';
  $('panel').innerHTML=`<button class="x" id="close" aria-label="Close">×</button><span class="tag">${esc(e.c)} · ${esc(e.src)}</span>
- <h3 id="dTitle">${esc(e.t)}</h3><div class="meta"><span>${dayName(e)}, ${clock(e.start)}${endOf(e)?' – '+clock(endOf(e)):''}</span><span>${esc(e.v)}${e.borough?', '+esc(e.borough):''}</span><span>${e.dist.toFixed(1)} mi away</span></div>
- <p>${esc(e.desc)}</p>${e.note?`<p class="meta">${esc(e.note)}</p>`:''}${moves(e)?`<p class="meta">Ticket prices can change at any time${e.src==='SeatGeek'?', and resale prices change often':''}. Last checked ${esc(checkedAt())}. Check the final price before you buy.</p>`:''}
+ <h3 id="dTitle">${esc(e.t)}</h3><div class="meta"><span>${dayName(e)}, ${when(e)}${endOf(e)&&!e.tba?' – '+clock(endOf(e)):''}</span><span>${esc(e.v)}${e.borough?', '+esc(e.borough):''}</span><span>${e.dist.toFixed(1)} mi away</span></div>
+ <p>${esc(e.desc)}</p>${e.note?`<p class="meta">${esc(e.note)}</p>`:''}${moves(e)?`<p class="meta">Ticket prices can change at any time${e.src==='SeatGeek'?', and resale prices change often':''}. Last checked ${esc(checkedAt())}. Check the final price before you buy.${e.src==='SeatGeek'&&n>1?` The lowest resale price may not be available for ${n} seats together.`:''}</p>`:''}${(e.also||[]).filter(o=>/^https?:\/\//.test(o.url)).map(o=>`<p class="meta"><a href="${esc(o.url)}" target="_blank" rel="noopener">Also on ${esc(o.src)}: about ${money(Math.round((o.p+o.f)*100)/100)} per person, all-in →</a></p>`).join('')}
  <div class="lines">${L.map(([k,v])=>`<div class="ln"><span>${esc(k)}</span><span>$${v.toFixed(2)}</span></div>`).join('')}
  <div class="ln tot"><span>Real total</span><span>$${c.total.toFixed(2)}</span></div>
  <div class="ln"><span>${left>=0?'Left in your budget':'Over your budget by'}</span><span style="font-weight:700;color:${left>=0?'inherit':'var(--red)'}">$${Math.abs(left).toFixed(2)}</span></div></div>
@@ -305,7 +306,7 @@ function openEvent(id){
  ${safe?`<a class="act go" href="${esc(safe)}" target="_blank" rel="noopener">${/Registration/.test(e.note)?'Register':c.total===0?'Event page':'Get tickets'}</a>`:''}</div>`;
  $('sheet').classList.add('on');$('close').focus();
  $('close').onclick=shut;
- $('saveIt').onclick=()=>{S.saved=isS?S.saved.filter(x=>x!==id):[...S.saved,id];save();render();openEvent(id)};
+ $('saveIt').onclick=()=>{S.saved=isS?S.saved.filter(x=>x!==id):[...S.saved,id];if(isS)delete S.alts[id];else if(e.alt)S.alts[id]=e.alt;save();render();openEvent(id)};
  $('shareIt').onclick=()=>shareEvent(e);
  if(N)$('calIt').onclick=()=>{const st=nyEpoch(e.start),en=endOf(e)?nyEpoch(endOf(e)):st+2*36e5;N.addToCalendar({title:e.t,location:[e.v,e.borough,'NY'].filter(Boolean).join(', '),start:st,end:en,url:safe||undefined,notes:'Found on Broke & Bored'}).catch(()=>N.open(gcal(e)))};
 }
@@ -342,7 +343,7 @@ async function copyLink(text,url){
 }
 function shareEvent(e){
  const per=(e.p||0)+e.f+e.m,price=per===0?'Free':`About ${money(Math.round(per*100)/100)} per person, all-in${moves(e)?' (ticket prices can change)':''}`;
- share({title:e.t,text:`Want to go? ${e.t}, ${fullDay(e)} at ${clock(e.start)}${e.v?', '+e.v:''}. ${price}.`,url:SITE+'?e='+encodeURIComponent(e.id)}).catch(()=>toast('Couldn\'t open sharing. Try again.'));
+ share({title:e.t,text:`Want to go? ${e.t}, ${fullDay(e)}${e.tba?'':' at '+clock(e.start)}${e.v?', '+e.v:''}. ${price}.`,url:SITE+'?e='+encodeURIComponent([e.id,...(e.alt||[]).filter(a=>a!==e.id)].slice(0,4).join(','))}).catch(()=>toast('Couldn\'t open sharing. Try again.'));
 }
 function shareSearch(){
  const q=current(),u=new URLSearchParams({b:q.b,w:q.w,r:q.r,p:q.p});
@@ -434,8 +435,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 render();
 const getAll=base=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),base?6000:20000);return Promise.all(['data/events.json','data/zips.json','data/meta.json'].map(u=>fetch(base+u,{signal:c.signal,cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).finally(()=>clearTimeout(t))};
 (N?getAll(REMOTE).catch(()=>getAll('')):getAll(''))
- .then(([ev,z,m])=>{EV=ev;ZIPS=z;META=m;loaded=true;const ids=new Set(ev.map(e=>e.id)),AL=new Map();ev.forEach(e=>(e.alt||[]).forEach(a=>AL.set(a,e.id)));const rid=i=>ids.has(i)?i:AL.get(i);S.saved=[...new Set(S.saved.map(rid).filter(Boolean))];save();render();plan();
-  if(openOnLoad){if(rid(openOnLoad))openEvent(rid(openOnLoad));else toast('That event already happened or is no longer listed. Here\'s what\'s on now.');openOnLoad=null}})
+ .then(([ev,z,m])=>{EV=ev;ZIPS=z;META=m;loaded=true;const ids=new Set(ev.map(e=>e.id)),AL=new Map(),byId=new Map(ev.map(e=>[e.id,e]));ev.forEach(e=>(e.alt||[]).forEach(a=>AL.set(a,e.id)));const rid=l=>[].concat(l).map(i=>ids.has(i)?i:AL.get(i)).find(Boolean);
+  const alts={};S.saved=[...new Set(S.saved.map(i=>{const r=rid([i,...(Array.isArray(S.alts[i])?S.alts[i]:[])]);if(r){const a=[...new Set([...(S.alts[i]||[]),...(byId.get(r).alt||[])])];if(a.length)alts[r]=a.slice(0,8)}return r}).filter(Boolean))];S.alts=alts;save();render();plan();
+  if(openOnLoad){const o=rid(openOnLoad.split(',').slice(0,4));if(o)openEvent(o);else toast('That event already happened or is no longer listed. Here\'s what\'s on now.');openOnLoad=null}})
  .catch(()=>{failed=true;render()})
  .finally(()=>N&&N.ready());
 }

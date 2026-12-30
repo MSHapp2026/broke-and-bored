@@ -30,7 +30,7 @@ export function sharePrices(list) {
       e.p = known.get(key(e));
       e.note = ['Price from another date of this event', e.note].filter(Boolean).join(' · ');
       e.est = true;
-    }
+    } else if (e._guess) e.af = 1; // assumed free: no price was found anywhere
     delete e._guess;
   }
   return list;
