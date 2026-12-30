@@ -35,7 +35,9 @@ jobs:
     # Manual only for now: GitHub hasn't been handing this new account a Mac, so on every push the
     # job waited 15 minutes and failed. Run it from Actions > Build apps > Run workflow.
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-15-intel   # Apple-chip (arm64) Macs are often over capacity on GitHub
+    # Apple-chip Mac. Intel Macs (macos-15-intel) are being phased out and stopped being handed out:
+    # on Dec 29 and 30, 2026 the job waited 15 minutes for one and was cancelled both times.
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
