@@ -10,7 +10,7 @@ const MAP = [
   [/Fitness|Exercise|Yoga|Running|Dance Classes|Strength|Swimming|Ice Skating|Shape Up/i, 'Fitness'],
   [/Nature|Hiking|Birding|Wildlife|Walking|Waterfront|Gardening|Volunteer|It's My Park/i, 'Outdoors'],
   [/Tours|History|Education|Workshop|STEM|Urban Park Rangers|Seniors/i, 'Learning'],
-  [/Art|Dance|Crafts/i, 'Arts'],
+  [/\bArts?\b|Dance|Crafts/i, 'Arts'], // whole word: "start" and "party" aren't art
   [/Sports|Games/i, 'Sports']
 ];
 const find = s => (MAP.find(([re]) => re.test(s || '')) || [])[1];

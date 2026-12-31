@@ -20,7 +20,6 @@ export function geohash(lat, lng, precision = 9) {
   }
   return out;
 }
-const NYC = geohash(40.7306, -73.9352); // the middle of the five boroughs
 
 const SEG = { Music: 'Music', Sports: 'Sports', 'Arts & Theatre': 'Arts', Film: 'Arts', Miscellaneous: 'Nightlife' };
 function category(e) {
@@ -77,16 +76,17 @@ export function toEvent(e) {
   };
 }
 
-export async function fetchTicketmaster({ days = 8, key = process.env.TICKETMASTER_API_KEY } = {}) {
+// center/radius/utcOffset default to NYC; other cities pass their own (utcOffset: hours behind UTC in winter, roughly).
+export async function fetchTicketmaster({ days = 8, key = process.env.TICKETMASTER_API_KEY, center = [40.7306, -73.9352], radius = 20, utcOffset = 4 } = {}) {
   if (!key) { console.warn('Ticketmaster: no TICKETMASTER_API_KEY set, skipping.'); return []; }
   const out = [];
   const today = new Date(); today.setUTCHours(0, 0, 0, 0);
   for (let d = 0; d < days; d++) {
     // NYC is UTC-5 in winter, UTC-4 in summer; a day window from 04:00Z to 04:00Z+1 covers both well enough.
-    const from = new Date(today.getTime() + d * 864e5 + 4 * 36e5), to = new Date(from.getTime() + 864e5 - 1000);
+    const from = new Date(today.getTime() + d * 864e5 + utcOffset * 36e5), to = new Date(from.getTime() + 864e5 - 1000);
     for (let page = 0; page < 5; page++) {
       const q = new URLSearchParams({
-        apikey: key, geoPoint: NYC, radius: '20', unit: 'miles', size: '200', page: String(page),
+        apikey: key, geoPoint: geohash(center[0], center[1]), radius: String(radius), unit: 'miles', size: '200', page: String(page),
         startDateTime: from.toISOString().slice(0, 19) + 'Z', endDateTime: to.toISOString().slice(0, 19) + 'Z',
         sort: 'date,asc', countryCode: 'US'
       });

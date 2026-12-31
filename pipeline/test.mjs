@@ -346,3 +346,9 @@ test('both sellers: a fresh listing beats yesterday\'s copy of its offer', () =>
   assert.equal(out.length, 1); assert.equal(out[0].src, 'Ticketmaster');
   assert.deepEqual(out[0].also, [{ src: 'SeatGeek', p: 70, f: 15, url: 'https://sg/60' }]); // today's $85, not yesterday's $25
 });
+
+test('NYC Parks: "start" is not "art"', () => {
+  assert.equal(parksCategory(null, 'Morning Walk', 'Start your day with a stroll.'), 'Outdoors');
+  assert.equal(parksCategory(null, 'Art in the Park'), 'Arts');
+  assert.equal(parksCategory('Art'), 'Arts');
+});

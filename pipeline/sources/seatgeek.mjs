@@ -70,14 +70,15 @@ export function toEvent(e) {
   };
 }
 
-export async function fetchSeatGeek({ days = 8, id = process.env.SEATGEEK_CLIENT_ID, fetchImpl = fetch } = {}) {
+// center/radius/timeZone default to NYC; other cities pass their own.
+export async function fetchSeatGeek({ days = 8, id = process.env.SEATGEEK_CLIENT_ID, fetchImpl = fetch, center = [40.7306, -73.9352], radius = 20, timeZone = 'America/New_York' } = {}) {
   if (!id) { console.warn('SeatGeek: no SEATGEEK_CLIENT_ID set, skipping.'); return []; }
-  const nyToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const nyToday = new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
   const end = new Date(nyToday + 'T00:00:00Z'); end.setUTCDate(end.getUTCDate() + days);
   const out = [];
   for (let page = 1, tries = 0; page <= 20; page++) {
     const q = new URLSearchParams({
-      client_id: id, lat: '40.7306', lon: '-73.9352', range: '20mi', per_page: '100', page: String(page),
+      client_id: id, lat: String(center[0]), lon: String(center[1]), range: radius + 'mi', per_page: '100', page: String(page),
       'datetime_local.gte': nyToday + 'T00:00:00', 'datetime_local.lt': end.toISOString().slice(0, 10) + 'T00:00:00',
       sort: 'datetime_local.asc'
     });
