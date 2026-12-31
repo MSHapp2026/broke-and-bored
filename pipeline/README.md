@@ -48,13 +48,17 @@ To add a source, write `sources/<name>.mjs` that returns events in the shape bel
 |---|---|
 | `id`, `src` | Unique id and source name |
 | `t`, `v`, `borough`, `c` | Title, venue, borough, app category |
-| `start`, `end` | New York local time, `YYYY-MM-DDTHH:MM` |
+| `start`, `end` | Local time (New York here; each city's own elsewhere), `YYYY-MM-DDTHH:MM` |
 | `lat`, `lng` | Venue location |
 | `p` | Ticket price per person in dollars; `0` is free, `null` is unknown (the app hides these) |
-| `f` | Service fees per person, estimated at 25% (minimum $3) for Ticketmaster and SeatGeek |
+| `f` | Service fees per person. Ticketmaster: estimated at 25% (minimum $3) unless the price already includes fees. SeatGeek: the actual fees, read from its all-in price |
+| `fx` | `1` when the fees are the seller's actual fees, not our estimate |
 | `m` | Food or drink minimum per person, read from the text; comedy defaults to $8 |
 | `k` | Parking per car, estimated by borough: Manhattan $25, Brooklyn $12, Queens and Bronx $8, Staten Island $0 |
 | `note`, `est` | Price notes, and whether any part of the price is a guess |
 | `url`, `desc` | Event or registration page, and a short description |
+| `af` | `1` when the price is assumed free (no price found); a seller's real price wins over it in duplicate checks |
+| `tba` | `1` when the seller hasn't announced the time yet |
+| `alt`, `also` | After duplicate removal: every id the event had (so saved and shared links keep working), and the other sellers' offers |
 
 The fee, minimum and parking figures are starting estimates in `lib/cost.mjs`. Tune them as you learn real prices.

@@ -6,7 +6,6 @@ export const CITY = {
   timeZone: 'America/Chicago',
   center: [30.2672, -97.7431], // downtown (Congress Ave at the river)
   radius: 25,                  // miles, for Ticketmaster and SeatGeek
-  utcOffset: 5                 // hours behind UTC, roughly (CDT -5, CST -6), for Ticketmaster's day windows
 };
 
 export const DATA = new URL('./data/', import.meta.url);

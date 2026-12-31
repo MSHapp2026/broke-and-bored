@@ -31,7 +31,7 @@ const SOURCES = [
   ['City of Austin', () => fetchCityEvents({ zips, from, to })],
   ['UT Austin', () => fetchUtAustin({ from, to, days: DAYS })],
   ['Austin Farmers Markets', async () => marketEvents({ from, days: DAYS, zips, areas })],
-  ['Ticketmaster', () => fetchTicketmaster({ days: DAYS, ...where, utcOffset: CITY.utcOffset })],
+  ['Ticketmaster', () => fetchTicketmaster({ days: DAYS, ...where, timeZone: CITY.timeZone })],
   ['SeatGeek', () => fetchSeatGeek({ days: DAYS, ...where, timeZone: CITY.timeZone })]
 ];
 // Events from the city's two listings carry their section as src; count them under one source.

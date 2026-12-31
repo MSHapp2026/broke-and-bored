@@ -11,14 +11,14 @@ const API = 'https://calendar.utexas.edu/api/2/events';
 export function category(e) {
   const types = (e.filters?.event_types || []).map(t => t.name).join(' ');
   const s = `${types} ${e.title || ''}`.toLowerCase();
-  if (/exhibit/.test(s)) return 'Arts';
-  if (/comedy|improv/.test(s)) return 'Comedy';
-  if (/athletic|sport|game vs|basketball|football|baseball|volleyball|soccer/.test(s)) return 'Sports';
-  if (/fitness|recreation|yoga|wellness/.test(s)) return 'Fitness';
-  if (/music|concert|recital|orchestra|choir|jazz/.test(s)) return 'Music';
-  if (/family|kids|children/.test(s)) return 'Family';
-  if (/art|humanities|theat|dance|film|exhibit|performance/.test(s)) return 'Arts';
-  if (/lecture|talk|seminar|workshop|panel|reading|symposium|science|research/.test(s)) return 'Learning';
+  // Whole words only ("transportation" is not "sport", "party" is not "art").
+  if (/\bexhibits?\b|\bexhibitions?\b/.test(s)) return 'Arts';
+  if (/\b(comedy|improv)\b/.test(s)) return 'Comedy';
+  if (/\b(athletics?|sports?|basketball|football|baseball|softball|volleyball|soccer)\b|\bgame vs\b/.test(s)) return 'Sports';
+  if (/\b(fitness|recreation|yoga|wellness)\b/.test(s)) return 'Fitness';
+  if (/\b(music|concerts?|recitals?|orchestras?|choirs?|jazz)\b/.test(s)) return 'Music';
+  if (/\b(family|families|kids|children)\b/.test(s)) return 'Family';
+  if (/\b(arts?|humanities|theat(er|re|rical)|dance|films?|performances?|performing)\b/.test(s)) return 'Arts';
   return 'Learning';
 }
 
@@ -39,11 +39,12 @@ export function toEvents(e, from, to) {
   // are campus events open to the public, nearly always free: shown as free, marked as assumed.
   const guess = found.p == null && !e.ticket_url && !ticket;
   if (found.p == null && !guess) return [];
-  const c = category(e);
   const inWindow = (e.event_instances || []).map(x => x.event_instance)
     .filter(i => i && !i.all_day && i.start && (d => d >= from && d < to)(localStamp(new Date(i.start)).slice(0, 10)));
   // Open on 4 or more days this week: an ongoing exhibit. Show it once, on its first day, and say so.
   const ongoing = inWindow.length >= 4;
+  // Exhibits often carry many tags on UT's calendar (one had 8, Athletics among them): file them under Arts.
+  const c = ongoing ? 'Arts' : category(e);
   const out = [];
   for (const i of ongoing ? inWindow.slice(0, 1) : inWindow) {
     const start = localStamp(new Date(i.start));

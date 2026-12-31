@@ -76,14 +76,29 @@ export function toEvent(e) {
   };
 }
 
-// center/radius/utcOffset default to NYC; other cities pass their own (utcOffset: hours behind UTC in winter, roughly).
-export async function fetchTicketmaster({ days = 8, key = process.env.TICKETMASTER_API_KEY, center = [40.7306, -73.9352], radius = 20, utcOffset = 4 } = {}) {
+// The UTC moment a local day starts in a time zone ("2027-01-01" in America/Chicago is 06:00Z), daylight saving included.
+export function dayStartUTC(day, timeZone) {
+  const asUTC = Date.parse(day + 'T00:00:00Z');
+  const offset = t => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      .formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t;
+  };
+  let t = asUTC - offset(asUTC);
+  t = asUTC - offset(t); // second pass for days when the clocks change
+  return new Date(t);
+}
+const localDay = (d, timeZone) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+
+// center/radius/timeZone default to NYC; other cities pass their own.
+export async function fetchTicketmaster({ days = 8, key = process.env.TICKETMASTER_API_KEY, center = [40.7306, -73.9352], radius = 20, timeZone = 'America/New_York' } = {}) {
   if (!key) { console.warn('Ticketmaster: no TICKETMASTER_API_KEY set, skipping.'); return []; }
   const out = [];
-  const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+  const today = localDay(new Date(), timeZone);
   for (let d = 0; d < days; d++) {
-    // NYC is UTC-5 in winter, UTC-4 in summer; a day window from 04:00Z to 04:00Z+1 covers both well enough.
-    const from = new Date(today.getTime() + d * 864e5 + utcOffset * 36e5), to = new Date(from.getTime() + 864e5 - 1000);
+    // One local day at a time, midnight to midnight in the city's own time (winter and summer).
+    const day = new Date(Date.parse(today + 'T12:00:00Z') + d * 864e5).toISOString().slice(0, 10);
+    const from = dayStartUTC(day, timeZone), to = new Date(from.getTime() + 864e5 - 1000);
     for (let page = 0; page < 5; page++) {
       const q = new URLSearchParams({
         apikey: key, geoPoint: geohash(center[0], center[1]), radius: String(radius), unit: 'miles', size: '200', page: String(page),

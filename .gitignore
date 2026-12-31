@@ -3,3 +3,7 @@ _site/
 www/
 .DS_Store
 .env
+
+# Austin events are built fresh by its workflow, not saved (they would go stale)
+cities/austin/data/events.json
+cities/austin/data/meta.json

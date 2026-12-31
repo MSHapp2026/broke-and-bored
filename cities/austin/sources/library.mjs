@@ -19,10 +19,11 @@ export const branchKey = s => String(s || '').toLowerCase().replace(/\([^)]*\)/g
 // The feed's URL path names the program type: /event/youth-programs-workshops/..., /event/book-clubs/...
 export function category(link, title = '', desc = '') {
   const s = `${link} ${title} ${desc.slice(0, 200)}`.toLowerCase();
-  if (/youth|kid|child|teen|family|storytime|story time|baby|toddler|lego/.test(s)) return 'Family';
-  if (/concert|music|sing|jazz|guitar/.test(s)) return 'Music';
-  if (/yoga|fitness|exercise|tai chi|zumba|walk/.test(s)) return 'Fitness';
-  if (/film|movie|art|craft|book club|poetry|writing|author/.test(s)) return 'Arts';
+  // Whole words only: "start" is not "art", "using" is not "sing", "participants" is not "art".
+  if (/\b(youth|kids?|children|child|teens?|tweens?|family|families|storytimes?|story time|babies|baby|toddlers?|lego)\b|youth-programs/.test(s)) return 'Family';
+  if (/\b(concerts?|music|musical|sing|singing|sing-?alongs?|jazz|guitar|ukulele|choir)\b/.test(s)) return 'Music';
+  if (/\b(yoga|fitness|exercise|tai chi|zumba|walks?|walking)\b/.test(s)) return 'Fitness';
+  if (/\b(films?|movies?|arts?|artists?|crafts?|crafty|sewing|knitting|crochet|book clubs?|poetry|writing|writers?|authors?)\b/.test(s)) return 'Arts';
   return 'Learning';
 }
 

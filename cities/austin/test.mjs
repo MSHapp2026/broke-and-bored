@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { localStamp, todayLocal, parkingAt, nearestZip, needsSignup, categorize, priceText } from './city.mjs';
 import { toEvent as libEvent, branchKey, category as libCategory } from './sources/library.mjs';
 import { parseListing, parseDetail, toEvent as cityEvent } from './sources/cityevents.mjs';
-import { toEvents as utEvents } from './sources/utaustin.mjs';
+import { toEvents as utEvents, category as utCategory } from './sources/utaustin.mjs';
 import { marketEvents, MARKETS } from './sources/farmers.mjs';
 import { parsePrice } from '../../pipeline/lib/cost.mjs';
 
@@ -134,6 +134,7 @@ test('UT: an exhibit open every day shows once, marked as ongoing', () => {
   const out = utEvents(ut({ title: 'Comics and Zines', event_instances: days.map((d, i) => inst(100 + i, d)) }), '2027-01-01', '2027-01-09');
   assert.equal(out.length, 1); assert.equal(out[0].start, '2027-01-04T09:00');
   assert.match(out[0].note, /Ongoing: open most days through Mar 12/);
+  assert.equal(out[0].c, 'Arts');
   // Two showings in a week are two events.
   assert.equal(utEvents(ut({ event_instances: [inst(1, '2027-01-04'), inst(2, '2027-01-06')] }), '2027-01-01', '2027-01-09').length, 2);
 });
@@ -152,4 +153,21 @@ test('farmers markets: the right days, holidays skipped, checked sources recorde
   const xmas = marketEvents({ from: '2027-12-25', days: 2, zips }); // Saturday Dec 25, 2027
   assert.ok(!xmas.some(e => e.start.startsWith('2027-12-25')));
   for (const m of MARKETS) { assert.match(m.checked, /^\d{4}-\d\d-\d\d$/); assert.ok(m.source && m.url); }
+});
+
+test('library and UT categories use whole words (real titles that were misfiled)', () => {
+  const lib = (t, d = '') => libCategory('/event/adult-programs/x', t, d);
+  assert.equal(lib('Horror Book Club: You', 'Join us for discussing the book.'), 'Arts');      // "discussing" is not "sing"
+  assert.equal(lib('The Crafty Adult: Reverse Appliqué Sewing', 'Using fabric scraps.'), 'Arts'); // "using" is not "sing"
+  assert.equal(lib('Biz Aid Business Orientation', 'Start your business.'), 'Learning');   // "start" is not "art"
+  assert.equal(lib('ASL Practice', 'All participants welcome.'), 'Learning');             // "participants" is not "art"
+  assert.equal(lib('Single-Screen Party Game Night'), 'Learning');
+  assert.equal(lib('Art After School'), 'Arts');
+  assert.equal(lib('Guitar Circle'), 'Music');
+  assert.equal(libCategory('/event/youth-programs-workshops/x', 'Lego Club'), 'Family');
+  const ut = (title, type = '') => utCategory({ title, filters: { event_types: type ? [{ name: type }] : [] } });
+  assert.equal(ut('Transportation Planning Talk'), 'Learning'); // "transportation" is not "sport"
+  assert.equal(ut('Department Party'), 'Learning');
+  assert.equal(ut('Spring Recital', 'Music'), 'Music');
+  assert.equal(ut('Longhorns vs. Baylor', 'Athletics'), 'Sports');
 });

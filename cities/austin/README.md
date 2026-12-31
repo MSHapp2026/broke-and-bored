@@ -10,7 +10,7 @@ UT Austin is on break and the library is closed on New Year's Day).
 
 | Source | What it gives | How | Notes |
 |---|---|---|---|
-| Austin Public Library | About 240 free events every two weeks across 21 branches | The library's RSS feed (listed on the city's open data portal as 44yy-i6uq); branch locations from open data (tc36-hn4j) | The feed is cached for days; we always ask for a fresh copy. Online events and the mobile library are left out. |
+| Austin Public Library | About 220 free events at its branches, two weeks ahead | The library's RSS feed (listed on the city's open data portal as 44yy-i6uq); branch locations from open data (tc36-hn4j) | The feed is cached for days; we always ask for a fresh copy. Online events and the mobile library are left out. |
 | City of Austin | Parks events (hikes, ranger walks) and Arts, Culture & Entertainment events (MLK march, New Year's) | Reads austintexas.gov/parks/events and /ace/events, then each event's page | No feed exists, so we read pages politely (a few dozen requests a day). Times come from the listing: the event pages' built-in data showed 3 PM for a 9 AM hike. Locations are the center of the venue's zip code (approximate). Farmers market listings are skipped (they can show setup times). Races are "free to watch". |
 | UT Austin | Public campus events: talks, concerts, exhibits | UT's calendar API (Localist, calendar.utexas.edu/api/2/events) | Only in-person events marked "General Public" with a known place. Exhibits open most days show once, marked "Ongoing". Ticketed events without a listed price are left out. Calendar notices ("Apply: ...") are skipped. |
 | Farmers markets | Mueller (Sun 10–2), Sunset Valley (Sat 9–1), Bell in Cedar Park (Sat 9–1) | A short list in `sources/farmers.mjs`, checked on each organizer's own site | **Re-check every few months.** Each entry records the date checked and the wording it was based on. SFC's site lists only Sunset Valley now (no Downtown market). Locations are approximate (zip code center). |
@@ -36,9 +36,10 @@ cities/austin/
   city.mjs           Austin settings: time zone, center, parking, shared helpers
   zips.mjs           one-time: builds data/zips.json (75 Austin-area zip codes) and data/areas.json
   build.mjs          builds data/events.json and data/meta.json
-  test.mjs           12 tests, no network needed
+  test.mjs           13 tests, no network needed
   sources/           library, cityevents, utaustin, farmers
-  data/              output (same shapes as NYC's data/)
+  data/              zips.json and areas.json are saved; events.json and meta.json are built
+                     fresh each run and not saved to GitHub (they'd go stale)
 ```
 
 Run it:
@@ -60,8 +61,8 @@ The data is ready; the app needs to learn about cities:
    the right city's files.
 2. **Choosing a city:** a city picker, or pick it from the zip code typed (each city's zips.json says
    which zips it covers).
-3. **Time zone:** the app uses New York time in 3 places (`America/New_York`, `nowNY`, `nyEpoch`);
-   make it the chosen city's.
+3. **Time zone:** the app works in New York time (`America/New_York`, and the `nowNY` and `nyEpoch`
+   helpers, about a dozen uses); make it the chosen city's.
 4. **Words:** "NYC" and "New York" appear about 20 times in the app ("All of NYC", headings, sharing
    text); make them the city's name.
 5. **Daily update:** add the Austin build to the morning workflow, writing to `data/austin/`.

@@ -6,7 +6,7 @@ import { clean, parsePrice, estimateFees, parkingFor, minimumFor, boroughFromPar
 import { parseHours, weekdays, nthWeeks, whenText } from './sources/farmers.mjs';
 import { toEvent, category, fetchSeatGeek, checkedPrice } from './sources/seatgeek.mjs';
 import { category as parksCategory, sharePrices } from './sources/nycparks.mjs';
-import { geohash, toEvent as tmEvent, price as tmPrice } from './sources/ticketmaster.mjs';
+import { geohash, toEvent as tmEvent, price as tmPrice, dayStartUTC } from './sources/ticketmaster.mjs';
 import { dedupe, sameEvent, titleOverlap, isAddOn, better } from './lib/dedupe.mjs';
 
 test('clean strips tags and decodes entities', () => {
@@ -351,4 +351,12 @@ test('NYC Parks: "start" is not "art"', () => {
   assert.equal(parksCategory(null, 'Morning Walk', 'Start your day with a stroll.'), 'Outdoors');
   assert.equal(parksCategory(null, 'Art in the Park'), 'Arts');
   assert.equal(parksCategory('Art'), 'Arts');
+});
+
+test('Ticketmaster asks for whole local days, winter and summer', () => {
+  assert.equal(dayStartUTC('2027-01-05', 'America/New_York').toISOString(), '2027-01-05T05:00:00.000Z');
+  assert.equal(dayStartUTC('2027-07-05', 'America/New_York').toISOString(), '2027-07-05T04:00:00.000Z');
+  assert.equal(dayStartUTC('2027-01-05', 'America/Chicago').toISOString(), '2027-01-05T06:00:00.000Z');
+  assert.equal(dayStartUTC('2027-03-14', 'America/New_York').toISOString(), '2027-03-14T05:00:00.000Z'); // clocks change that night
+  assert.equal(dayStartUTC('2027-11-07', 'America/New_York').toISOString(), '2027-11-07T04:00:00.000Z');
 });
