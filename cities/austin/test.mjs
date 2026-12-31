@@ -1,12 +1,11 @@
-// Austin tests: run with  node --test test.mjs  (no network needed).
+// Austin tests: run with  node --test test.mjs  (no network needed). Shared rules are tested in ../lib/test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { localStamp, todayLocal, parkingAt, nearestZip, needsSignup, categorize, priceText } from './city.mjs';
+import { localStamp, todayLocal, parkingAt } from './city.mjs';
+import { nearestZip } from '../lib/geo.mjs';
 import { toEvent as libEvent, branchKey, category as libCategory } from './sources/library.mjs';
 import { parseListing, parseDetail, toEvent as cityEvent } from './sources/cityevents.mjs';
-import { toEvents as utEvents, category as utCategory } from './sources/utaustin.mjs';
-import { marketEvents, MARKETS } from './sources/farmers.mjs';
-import { parsePrice } from '../../pipeline/lib/cost.mjs';
+import { austinMarkets, MARKETS } from './sources/farmers.mjs';
 
 const zips = { '78701': [30.27012, -97.74239], '78704': [30.24, -97.76], '78723': [30.30, -97.69], '78613': [30.50484, -97.82122], '78745': [30.21, -97.80], '78748': [30.17, -97.82] };
 
@@ -21,28 +20,6 @@ test('parking and nearest zip', () => {
   assert.equal(parkingAt('78701'), 15);
   assert.equal(parkingAt('78748'), 0);
   assert.equal(nearestZip(zips, 30.268, -97.745), '78701');
-});
-
-test('sign-up notes only when sign-up is really needed', () => {
-  assert.ok(needsSignup('Registration is required. Space is limited.'));
-  assert.ok(needsSignup('Please register online by Friday.'));
-  assert.ok(!needsSignup('Free and open to the public! No reservation is required.'));
-  assert.ok(!needsSignup('Visit the website for parking information, item restrictions, registration information.'));
-  assert.ok(!needsSignup('Registration is not required.'));
-});
-
-test('categories use whole words ("start" is not "art")', () => {
-  assert.equal(categorize("New Year's Day Guided Hike", 'Start off 2027 outside with us!'), 'Outdoors');
-  assert.equal(categorize('Something', 'Start off the year right', 'Outdoors'), 'Outdoors');
-  assert.equal(categorize("Austin's New Year", 'live music performances, local food and fireworks'), 'Music');
-  assert.equal(categorize('Spurs Austin International Half', 'half marathon'), 'Fitness');
-  assert.equal(categorize('Art in the Park'), 'Arts');
-});
-
-test('prices: a parking fine is not a ticket price', () => {
-  const page = 'Please visit the event website. ALERTS: Parking on the grass during a special event is a $250 parking fine. Illegal vending is prohibited.';
-  assert.equal(parsePrice(priceText(page)).p, null);
-  assert.equal(parsePrice(priceText('Tickets $12 at the door. Parking is $10.')).p, 12);
 });
 
 // --- Library -------------------------------------------------------------------------------------
@@ -106,42 +83,9 @@ test('city: events, races, assumed-free and farmers market listings', () => {
   assert.equal(cityEvent({ when: '2027-01-19T22:00:00Z', until: '', path: '/ace/events/c', title: 'Concert', venue: 'TBD', zip: '' }, { summary: '', body: '' }, ['ace', 'x'], zips), null);
 });
 
-// --- UT Austin -----------------------------------------------------------------------------------
-const ut = (o = {}) => ({
-  id: 1, title: 'Physics Public Lecture', status: 'live', experience: 'inperson', free: false, ticket_cost: null, ticket_url: null,
-  location_name: 'Welch Hall', geo: { latitude: '30.2870', longitude: '-97.7370', zip: '78712' },
-  filters: { event_target_audience: [{ name: 'General Public' }], event_types: [{ name: 'Lectures & Seminars' }] },
-  description_text: 'A talk for everyone.', localist_url: 'https://calendar.utexas.edu/event/x', last_date: '2027-03-12',
-  event_instances: [{ event_instance: { id: 11, start: '2027-01-05T19:00:00-06:00', end: '2027-01-05T20:30:00-06:00', all_day: false } }], ...o
-});
-const inst = (id, day) => ({ event_instance: { id, start: `${day}T09:00:00-06:00`, end: null, all_day: false } });
-
-test('UT: public events, prices, tickets and notices', () => {
-  const [e] = utEvents(ut(), '2027-01-01', '2027-01-09');
-  assert.deepEqual([e.id, e.start, e.end, e.c, e.p, e.af], ['ut-11', '2027-01-05T19:00', '2027-01-05T20:30', 'Learning', 0, 1]);
-  assert.equal(utEvents(ut({ filters: { event_target_audience: [{ name: 'Students' }] } }), '2027-01-01', '2027-01-09').length, 0);
-  assert.equal(utEvents(ut({ experience: 'virtual' }), '2027-01-01', '2027-01-09').length, 0);
-  assert.equal(utEvents(ut({ geo: {} }), '2027-01-01', '2027-01-09').length, 0);
-  assert.equal(utEvents(ut({ title: 'Apply: Spring ESL Classes' }), '2027-01-01', '2027-01-09').length, 0);
-  assert.equal(utEvents(ut({ ticket_cost: '$15 general, $5 students' }), '2027-01-01', '2027-01-09')[0].p, 15);
-  assert.equal(utEvents(ut({ ticket_url: 'https://texasperformingarts.org/x' }), '2027-01-01', '2027-01-09').length, 0); // ticketed, price unknown
-  assert.equal(utEvents(ut({ free: true }), '2027-01-01', '2027-01-09')[0].af, undefined);
-  assert.equal(utEvents(ut(), '2027-01-06', '2027-01-09').length, 0); // outside the window
-});
-
-test('UT: an exhibit open every day shows once, marked as ongoing', () => {
-  const days = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'];
-  const out = utEvents(ut({ title: 'Comics and Zines', event_instances: days.map((d, i) => inst(100 + i, d)) }), '2027-01-01', '2027-01-09');
-  assert.equal(out.length, 1); assert.equal(out[0].start, '2027-01-04T09:00');
-  assert.match(out[0].note, /Ongoing: open most days through Mar 12/);
-  assert.equal(out[0].c, 'Arts');
-  // Two showings in a week are two events.
-  assert.equal(utEvents(ut({ event_instances: [inst(1, '2027-01-04'), inst(2, '2027-01-06')] }), '2027-01-01', '2027-01-09').length, 2);
-});
-
 // --- Farmers markets -----------------------------------------------------------------------------
 test('farmers markets: the right days, holidays skipped, checked sources recorded', () => {
-  const ev = marketEvents({ from: '2026-12-31', days: 8, zips, areas: { '78613': 'Cedar Park' } });
+  const ev = austinMarkets({ from: '2026-12-31', days: 8, zips, areas: { '78613': 'Cedar Park' } });
   // Thu Dec 31 to Thu Jan 7: Sat Jan 2 (Bell, Sunset Valley) and Sun Jan 3 (Mueller); Jan 1 is a holiday but no market runs Fridays anyway.
   assert.deepEqual(ev.map(e => `${e.start} ${e.t}`).sort(), [
     "2027-01-02T09:00 SFC Farmers' Market at Sunset Valley",
@@ -150,12 +94,12 @@ test('farmers markets: the right days, holidays skipped, checked sources recorde
   ]);
   assert.equal(ev.find(e => /Bell/.test(e.t)).borough, 'Cedar Park');
   assert.match(ev.find(e => /Mueller/.test(e.t)).desc, /Sundays, 10 a\.m\. to 2 p\.m\./);
-  const xmas = marketEvents({ from: '2027-12-25', days: 2, zips }); // Saturday Dec 25, 2027
+  const xmas = austinMarkets({ from: '2027-12-25', days: 2, zips }); // Saturday Dec 25, 2027
   assert.ok(!xmas.some(e => e.start.startsWith('2027-12-25')));
   for (const m of MARKETS) { assert.match(m.checked, /^\d{4}-\d\d-\d\d$/); assert.ok(m.source && m.url); }
 });
 
-test('library and UT categories use whole words (real titles that were misfiled)', () => {
+test('library categories use whole words (real titles that were misfiled)', () => {
   const lib = (t, d = '') => libCategory('/event/adult-programs/x', t, d);
   assert.equal(lib('Horror Book Club: You', 'Join us for discussing the book.'), 'Arts');      // "discussing" is not "sing"
   assert.equal(lib('The Crafty Adult: Reverse Appliqué Sewing', 'Using fabric scraps.'), 'Arts'); // "using" is not "sing"
@@ -165,9 +109,4 @@ test('library and UT categories use whole words (real titles that were misfiled)
   assert.equal(lib('Art After School'), 'Arts');
   assert.equal(lib('Guitar Circle'), 'Music');
   assert.equal(libCategory('/event/youth-programs-workshops/x', 'Lego Club'), 'Family');
-  const ut = (title, type = '') => utCategory({ title, filters: { event_types: type ? [{ name: type }] : [] } });
-  assert.equal(ut('Transportation Planning Talk'), 'Learning'); // "transportation" is not "sport"
-  assert.equal(ut('Department Party'), 'Learning');
-  assert.equal(ut('Spring Recital', 'Music'), 'Music');
-  assert.equal(ut('Longhorns vs. Baylor', 'Athletics'), 'Sports');
 });

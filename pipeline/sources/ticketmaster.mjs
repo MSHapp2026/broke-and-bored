@@ -3,6 +3,7 @@
 // Free tier (per Ticketmaster's Discovery API docs): 5,000 calls a day, 5 a second, and paging only up to the
 // 1,000th result (size * page < 1000), so we ask one day at a time. A build uses about 8–40 calls.
 import { clean, estimateFees, parkingFor, minimumFor, boroughFromPoint } from '../lib/cost.mjs';
+import { localDay, addDays, dayStartUTC } from '../lib/time.mjs';
 
 const BASE = 'https://app.ticketmaster.com/discovery/v2/events.json';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -76,20 +77,6 @@ export function toEvent(e) {
   };
 }
 
-// The UTC moment a local day starts in a time zone ("2027-01-01" in America/Chicago is 06:00Z), daylight saving included.
-export function dayStartUTC(day, timeZone) {
-  const asUTC = Date.parse(day + 'T00:00:00Z');
-  const offset = t => {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      .formatToParts(new Date(t)).map(x => [x.type, x.value]));
-    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t;
-  };
-  let t = asUTC - offset(asUTC);
-  t = asUTC - offset(t); // second pass for days when the clocks change
-  return new Date(t);
-}
-const localDay = (d, timeZone) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-
 // center/radius/timeZone default to NYC; other cities pass their own.
 export async function fetchTicketmaster({ days = 8, key = process.env.TICKETMASTER_API_KEY, center = [40.7306, -73.9352], radius = 20, timeZone = 'America/New_York' } = {}) {
   if (!key) { console.warn('Ticketmaster: no TICKETMASTER_API_KEY set, skipping.'); return []; }
@@ -97,7 +84,7 @@ export async function fetchTicketmaster({ days = 8, key = process.env.TICKETMAST
   const today = localDay(new Date(), timeZone);
   for (let d = 0; d < days; d++) {
     // One local day at a time, midnight to midnight in the city's own time (winter and summer).
-    const day = new Date(Date.parse(today + 'T12:00:00Z') + d * 864e5).toISOString().slice(0, 10);
+    const day = addDays(today, d);
     const from = dayStartUTC(day, timeZone), to = new Date(from.getTime() + 864e5 - 1000);
     for (let page = 0; page < 5; page++) {
       const q = new URLSearchParams({

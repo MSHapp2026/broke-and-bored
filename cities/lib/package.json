@@ -1,0 +1,8 @@
+{
+  "name": "broke-and-bored-cities-lib",
+  "private": true,
+  "type": "module",
+  "description": "Code every Broke & Bored city shares. Not live yet: see ../README.md.",
+  "scripts": { "test": "node --test test.mjs" },
+  "engines": { "node": ">=18" }
+}

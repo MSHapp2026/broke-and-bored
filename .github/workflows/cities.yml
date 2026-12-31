@@ -1,0 +1,53 @@
+# Cities not live yet (see cities/README.md). Tests the shared city code and each city, and builds each
+# city once a week and on changes, so we know their sources still work. Publishes nothing and doesn't
+# touch NYC: each city's built files are kept with the run (Artifacts) for 14 days.
+name: Cities (not live yet)
+
+on:
+  schedule:
+    - cron: "41 13 * * 1"   # Mondays 13:41 UTC (early morning across US time zones)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["cities/**", "pipeline/lib/**", "pipeline/sources/ticketmaster.mjs", "pipeline/sources/seatgeek.mjs", "pipeline/sources/farmers.mjs", ".github/workflows/cities.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test the shared city code
+        working-directory: cities/lib
+        run: npm test
+
+  city:
+    needs: shared
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false        # one city's source being down shouldn't stop the others
+      matrix:
+        city: [austin]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test ${{ matrix.city }}
+        working-directory: cities/${{ matrix.city }}
+        run: npm test
+      # Ticketmaster and SeatGeek keys are left out on purpose until the storage change for their
+      # terms is in place (see TODO.md), so only the free sources are built here.
+      - name: Build ${{ matrix.city }} events
+        working-directory: cities/${{ matrix.city }}
+        run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.city }}-data
+          path: cities/${{ matrix.city }}/data/
+          retention-days: 14

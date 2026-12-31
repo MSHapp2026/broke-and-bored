@@ -21,9 +21,10 @@ names, not public listings.
 
 ## Same rules as NYC
 
-Shared code, not copies: duplicate removal (`pipeline/lib/dedupe.mjs`), price reading
-(`pipeline/lib/cost.mjs`), Ticketmaster and SeatGeek. The Austin build keeps a source's last good events
-if it fails, and refuses to write fewer than 40 events. Prices we only assumed are free are marked
+Shared code, not copies (see [../README.md](../README.md)): the build and its safety nets, zip codes,
+text rules, farmers markets and Localist calendars in `cities/lib/`; duplicate removal, price reading,
+local time, Ticketmaster and SeatGeek in `pipeline/`. The build keeps a source's last good events if it
+fails, and refuses to write fewer than 40 events. Prices we only assumed are free are marked
 (`af`), so a real seller price wins over them.
 
 Austin-specific: local time is America/Chicago; parking estimates are by zip code (paid mostly
@@ -33,13 +34,13 @@ downtown and around UT, free elsewhere); "borough" holds the town name (Austin, 
 
 ```
 cities/austin/
-  city.mjs           Austin settings: time zone, center, parking, shared helpers
-  zips.mjs           one-time: builds data/zips.json (75 Austin-area zip codes) and data/areas.json
-  build.mjs          builds data/events.json and data/meta.json
-  test.mjs           13 tests, no network needed
-  sources/           library, cityevents, utaustin, farmers
+  city.mjs           Austin settings: time zone, center, zip range, parking
+  build.mjs          the list of sources; the build itself is ../lib/build.mjs
+  test.mjs           8 Austin tests, no network needed (shared rules: ../lib/test.mjs)
+  sources/           library, cityevents (city-specific), utaustin and farmers (settings only)
   data/              zips.json and areas.json are saved; events.json and meta.json are built
-                     fresh each run and not saved to GitHub (they'd go stale)
+                     fresh each run and not saved to GitHub (they'd go stale). zips.json has the
+                     78 zip codes within 35 miles, from the US Census (npm run zips)
 ```
 
 Run it:
@@ -50,7 +51,7 @@ node --test test.mjs
 NODE_USE_ENV_PROXY=1 node build.mjs
 ```
 
-GitHub runs the tests and a build every Monday and on changes (`.github/workflows/austin.yml`). It
+GitHub runs the tests and a build every Monday and on changes (`.github/workflows/cities.yml`). It
 publishes nothing; the built files are kept with each run for 14 days.
 
 ## Plugging it in (later)

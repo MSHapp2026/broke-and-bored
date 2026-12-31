@@ -8,13 +8,12 @@
 // Locations are the center of the venue's zip code (the city doesn't publish coordinates), so distances
 // are approximate, within a mile or two.
 import { clean, parsePrice, minimumFor } from '../../../pipeline/lib/cost.mjs';
-import { localStamp, needsSignup, categorize, priceText } from '../city.mjs';
+import { needsSignup, categorize, priceText, shorten, decode } from '../../lib/text.mjs';
+import { localStamp } from '../city.mjs';
 
 const BASE = 'https://www.austintexas.gov';
 const SECTIONS = [['parks', 'City of Austin Parks'], ['ace', 'City of Austin Events']];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const decode = s => String(s || '').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&');
 const text = html => clean(decode(String(html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')));
 
 // One listing page -> [{ when, title, path, venue, zip }]
@@ -86,7 +85,7 @@ export function toEvent(item, detail, section, zips) {
     note: [race ? 'Free to watch; running it needs a paid registration' : guess ? '' : found.note, !race && needsSignup(all) ? 'Registration may be required' : '', 'Location approximate'].filter(Boolean).join(' · '),
     est: guess || race ? false : found.est,
     url: BASE + item.path,
-    desc: desc.length > 320 ? desc.slice(0, 317).replace(/\s\S*$/, '') + '…' : desc
+    desc: shorten(desc)
   };
 }
 

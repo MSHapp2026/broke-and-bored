@@ -2,15 +2,12 @@
 // (listed on the City of Austin open data portal as "Austin Public Library Upcoming Events", 44yy-i6uq).
 // Branch locations come from "Austin Public Library Locations" (tc36-hn4j). Library events are free.
 import { clean, minimumFor } from '../../../pipeline/lib/cost.mjs';
-import { localStamp, needsSignup } from '../city.mjs';
+import { needsSignup, shorten, decode } from '../../lib/text.mjs';
+import { localStamp } from '../city.mjs';
 
 const FEED = 'https://library.austintexas.gov/events-feed.xml';
 const BRANCHES = 'https://data.austintexas.gov/resource/tc36-hn4j.json?$limit=100';
 
-const decode = s => String(s || '')
-  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
-  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&');
 const tag = (item, name) => decode((item.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`)) || [])[1]).trim();
 
 // "John Gillum Branch (North Village)" and "John Gillum Branch" are the same place.
@@ -56,7 +53,7 @@ export function toEvent(item, branches) {
     note: ['Free', needsSignup(desc) ? 'Registration may be required' : ''].filter(Boolean).join(' · '),
     est: false,
     url: link,
-    desc: desc.length > 320 ? desc.slice(0, 317).replace(/\s\S*$/, '') + '…' : desc
+    desc: shorten(desc)
   };
 }
 

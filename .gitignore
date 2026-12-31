@@ -4,6 +4,6 @@ www/
 .DS_Store
 .env
 
-# Austin events are built fresh by its workflow, not saved (they would go stale)
-cities/austin/data/events.json
-cities/austin/data/meta.json
+# City events are built fresh by their workflow, not saved (they would go stale)
+cities/*/data/events.json
+cities/*/data/meta.json

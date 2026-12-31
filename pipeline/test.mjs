@@ -6,7 +6,8 @@ import { clean, parsePrice, estimateFees, parkingFor, minimumFor, boroughFromPar
 import { parseHours, weekdays, nthWeeks, whenText } from './sources/farmers.mjs';
 import { toEvent, category, fetchSeatGeek, checkedPrice } from './sources/seatgeek.mjs';
 import { category as parksCategory, sharePrices } from './sources/nycparks.mjs';
-import { geohash, toEvent as tmEvent, price as tmPrice, dayStartUTC } from './sources/ticketmaster.mjs';
+import { geohash, toEvent as tmEvent, price as tmPrice } from './sources/ticketmaster.mjs';
+import { dayStartUTC } from './lib/time.mjs';
 import { dedupe, sameEvent, titleOverlap, isAddOn, better } from './lib/dedupe.mjs';
 
 test('clean strips tags and decodes entities', () => {
