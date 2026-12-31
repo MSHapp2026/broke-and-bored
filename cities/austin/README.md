@@ -1,0 +1,71 @@
+# Broke & Bored: Austin (not live yet)
+
+Austin is built here, apart from the live NYC app. Nothing in this folder is published or read by the
+app, and NYC's daily update doesn't run it. When we're ready for more cities, see **Plugging it in**.
+
+Started Dec 31, 2026. First build: **105 events** in 8 days (Dec 31 to Jan 7, a quiet holiday week:
+UT Austin is on break and the library is closed on New Year's Day).
+
+## Sources (all official, all free)
+
+| Source | What it gives | How | Notes |
+|---|---|---|---|
+| Austin Public Library | About 240 free events every two weeks across 21 branches | The library's RSS feed (listed on the city's open data portal as 44yy-i6uq); branch locations from open data (tc36-hn4j) | The feed is cached for days; we always ask for a fresh copy. Online events and the mobile library are left out. |
+| City of Austin | Parks events (hikes, ranger walks) and Arts, Culture & Entertainment events (MLK march, New Year's) | Reads austintexas.gov/parks/events and /ace/events, then each event's page | No feed exists, so we read pages politely (a few dozen requests a day). Times come from the listing: the event pages' built-in data showed 3 PM for a 9 AM hike. Locations are the center of the venue's zip code (approximate). Farmers market listings are skipped (they can show setup times). Races are "free to watch". |
+| UT Austin | Public campus events: talks, concerts, exhibits | UT's calendar API (Localist, calendar.utexas.edu/api/2/events) | Only in-person events marked "General Public" with a known place. Exhibits open most days show once, marked "Ongoing". Ticketed events without a listed price are left out. Calendar notices ("Apply: ...") are skipped. |
+| Farmers markets | Mueller (Sun 10–2), Sunset Valley (Sat 9–1), Bell in Cedar Park (Sat 9–1) | A short list in `sources/farmers.mjs`, checked on each organizer's own site | **Re-check every few months.** Each entry records the date checked and the wording it was based on. SFC's site lists only Sunset Valley now (no Downtown market). Locations are approximate (zip code center). |
+| Ticketmaster, SeatGeek | Paid shows | The same code as NYC, pointed at Austin (25 miles around downtown) | Not included yet: needs the keys, and the storage change for their terms first (see TODO.md). |
+
+Not used: the city's "ACE Events" open dataset (teth-r7k8) lists event **permits** with applicants'
+names, not public listings.
+
+## Same rules as NYC
+
+Shared code, not copies: duplicate removal (`pipeline/lib/dedupe.mjs`), price reading
+(`pipeline/lib/cost.mjs`), Ticketmaster and SeatGeek. The Austin build keeps a source's last good events
+if it fails, and refuses to write fewer than 40 events. Prices we only assumed are free are marked
+(`af`), so a real seller price wins over them.
+
+Austin-specific: local time is America/Chicago; parking estimates are by zip code (paid mostly
+downtown and around UT, free elsewhere); "borough" holds the town name (Austin, Cedar Park, Round Rock...).
+
+## Files
+
+```
+cities/austin/
+  city.mjs           Austin settings: time zone, center, parking, shared helpers
+  zips.mjs           one-time: builds data/zips.json (75 Austin-area zip codes) and data/areas.json
+  build.mjs          builds data/events.json and data/meta.json
+  test.mjs           12 tests, no network needed
+  sources/           library, cityevents, utaustin, farmers
+  data/              output (same shapes as NYC's data/)
+```
+
+Run it:
+
+```bash
+cd cities/austin
+node --test test.mjs
+NODE_USE_ENV_PROXY=1 node build.mjs
+```
+
+GitHub runs the tests and a build every Monday and on changes (`.github/workflows/austin.yml`). It
+publishes nothing; the built files are kept with each run for 14 days.
+
+## Plugging it in (later)
+
+The data is ready; the app needs to learn about cities:
+
+1. **Data paths:** publish Austin's files at `data/austin/` (events, zips, meta) and have the app load
+   the right city's files.
+2. **Choosing a city:** a city picker, or pick it from the zip code typed (each city's zips.json says
+   which zips it covers).
+3. **Time zone:** the app uses New York time in 3 places (`America/New_York`, `nowNY`, `nyEpoch`);
+   make it the chosen city's.
+4. **Words:** "NYC" and "New York" appear about 20 times in the app ("All of NYC", headings, sharing
+   text); make them the city's name.
+5. **Daily update:** add the Austin build to the morning workflow, writing to `data/austin/`.
+6. **Pages and stores:** support page sources, privacy policy (no change in what we collect), store
+   listing and screenshots mention NYC.
+7. **Before launch in Austin:** re-check the farmers market list; add exact coordinates for markets and
+   city venues; consider showing UT exhibits on every day they're open.

@@ -1,0 +1,12 @@
+{
+  "name": "broke-and-bored-austin",
+  "private": true,
+  "type": "module",
+  "description": "Austin events for Broke & Bored. Kept separate from the live NYC app until we add more cities.",
+  "scripts": {
+    "zips": "node zips.mjs",
+    "build": "node build.mjs",
+    "test": "node --test test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -12,6 +12,7 @@ Find New York City events you can actually afford. Enter a budget, a zip code, w
 | `assets/` | Icon and splash sources for the phone apps (`npm run assets` regenerates every size) |
 | `data/` | Events, zip code centers and build info that the app loads |
 | `pipeline/` | The scripts that pull events and estimate costs ([details](pipeline/README.md)); `npm test` checks the price and hours logic |
+| `cities/austin/` | Austin, built separately and not live yet ([details](cities/austin/README.md)); `.github/workflows/austin.yml` tests and builds it weekly |
 | `404.html`, `robots.txt` | The site's "page not found" page and search-engine instructions |
 | `brand/` | Icon, fonts (served from our own site) and link-preview images, plus the scripts that make them and the store screenshots |
 | `store/` | Store listing text, screenshots and the marketing plan |

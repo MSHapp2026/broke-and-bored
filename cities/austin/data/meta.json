@@ -1,0 +1,15 @@
+{
+  "city": "Austin",
+  "generated": "2026-12-31T23:17:07.290Z",
+  "from": "2026-12-31",
+  "to": "2027-01-08",
+  "sources": {
+    "Austin Public Library": 223,
+    "City of Austin": 2,
+    "UT Austin": 3,
+    "Austin Farmers Markets": 3,
+    "Ticketmaster": 0,
+    "SeatGeek": 0
+  },
+  "total": 105
+}
