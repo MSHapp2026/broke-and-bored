@@ -29,10 +29,11 @@ jobs:
   city:
     needs: shared
     runs-on: ubuntu-latest
+    timeout-minutes: 30       # LA reads about 550 pages politely, which takes about 9 minutes
     strategy:
       fail-fast: false        # one city's source being down shouldn't stop the others
       matrix:
-        city: [austin]
+        city: [austin, los-angeles]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -46,6 +47,10 @@ jobs:
       - name: Build ${{ matrix.city }} events
         working-directory: cities/${{ matrix.city }}
         run: npm run build
+        env:
+          # Some sites (USC) use a certificate authority that Node's built-in list lacks but the
+          # system's list has: use the system's list. Verification stays on.
+          NODE_OPTIONS: --use-system-ca
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.city }}-data

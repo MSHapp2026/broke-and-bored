@@ -5,15 +5,16 @@
 //
 // Times come from the listing (UTC), not from the event page's built-in data: on Dec 31, 2026 the event
 // page said 3 PM for a hike the listing and description both put at 9 AM.
-// Locations are the center of the venue's zip code (the city doesn't publish coordinates), so distances
-// are approximate, within a mile or two.
+// Locations come from the venue's street address (US Census geocoder, shared code); when it can't be
+// matched, the center of the venue's zip code is used and the event says "Location approximate".
 import { clean, parsePrice, minimumFor } from '../../../pipeline/lib/cost.mjs';
 import { needsSignup, categorize, priceText, shorten, decode } from '../../lib/text.mjs';
+import { get as fetchPage, sleep as pauseFor } from '../../lib/http.mjs';
 import { localStamp } from '../city.mjs';
 
 const BASE = 'https://www.austintexas.gov';
 const SECTIONS = [['parks', 'City of Austin Parks'], ['ace', 'City of Austin Events']];
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleep = pauseFor;
 const text = html => clean(decode(String(html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')));
 
 // One listing page -> [{ when, title, path, venue, zip }]
@@ -56,8 +57,8 @@ export function parseDetail(html) {
   return { summary: clean(summary), body: body.slice(0, 2500) };
 }
 
-export function toEvent(item, detail, section, zips) {
-  const where = zips[item.zip];
+// `where` is the venue's location, { lat, lng, approx }, or null when it can't be placed in the Austin area.
+export function toEvent(item, detail, section, where) {
   if (!where || !item.title || /^tbd$/i.test(item.venue)) return null;
   // Farmers markets come from our hand-checked list (the city's listing can show setup times instead of opening hours).
   if (/farmers'?\s*market/i.test(item.title)) return null;
@@ -79,22 +80,18 @@ export function toEvent(item, detail, section, zips) {
     c,
     start: localStamp(when),
     end: item.until ? localStamp(new Date(item.until)) : '',
-    lat: where[0], lng: where[1],
+    lat: where.lat, lng: where.lng,
     p: guess || race ? 0 : found.p, f: 0, m: minimumFor(all, c), k: 0,
     ...(guess && !race ? { af: 1 } : {}),
-    note: [race ? 'Free to watch; running it needs a paid registration' : guess ? '' : found.note, !race && needsSignup(all) ? 'Registration may be required' : '', 'Location approximate'].filter(Boolean).join(' · '),
+    note: [race ? 'Free to watch; running it needs a paid registration' : guess ? '' : found.note, !race && needsSignup(all) ? 'Registration may be required' : '', where.approx ? 'Location approximate' : ''].filter(Boolean).join(' · '),
     est: guess || race ? false : found.est,
     url: BASE + item.path,
     desc: shorten(desc)
   };
 }
 
-export async function fetchCityEvents({ zips, from, to, fetchImpl = fetch, pause = 400 }) {
-  const get = async path => {
-    const res = await fetchImpl(BASE + path, { headers: { 'User-Agent': 'BrokeAndBored/1.0 (event listings)' } });
-    if (!res.ok) throw new Error(`austintexas.gov ${path}: HTTP ${res.status}`);
-    return res.text();
-  };
+export async function fetchCityEvents({ from, to, locate, fetchImpl = fetch, pause = 400 }) {
+  const get = path => fetchPage(BASE + path, { fetchImpl });
   const out = [];
   for (const section of SECTIONS) {
     for (let page = 0; page < 10; page++) {
@@ -106,7 +103,8 @@ export async function fetchCityEvents({ zips, from, to, fetchImpl = fetch, pause
         const day = localStamp(new Date(item.when)).slice(0, 10);
         if (day < from || day >= to) continue;
         await sleep(pause);
-        const e = toEvent(item, parseDetail(await get(item.path)), section, zips);
+        const where = await locate(`${item.street}, Austin, TX ${item.zip}`, item.zip);
+        const e = toEvent(item, parseDetail(await get(item.path)), section, where);
         if (e) out.push(e);
       }
       // Listings run in date order: stop once a page starts after the window.

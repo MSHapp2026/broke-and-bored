@@ -9,7 +9,8 @@
 // assumed (af), so a ticket seller's real price wins if the same event appears there.
 import { clean, parsePrice, minimumFor } from '../../pipeline/lib/cost.mjs';
 import { localStamp } from '../../pipeline/lib/time.mjs';
-import { needsSignup, priceText, shorten } from './text.mjs';
+import { needsSignup, priceText, shorten, ONGOING_DAYS } from './text.mjs';
+import { get } from './http.mjs';
 
 // Whole words only ("transportation" is not "sport", "party" is not "art").
 export function category(e) {
@@ -50,9 +51,9 @@ export function toEvents(e, from, to, cfg) {
   const inWindow = (e.event_instances || []).map(x => x.event_instance)
     .filter(i => i && !i.all_day && i.start && !seen.has(i.id) && seen.add(i.id) && (d => d >= from && d < to)(stamp(i.start).slice(0, 10)))
     .sort((a, b) => a.start.localeCompare(b.start));
-  // Open on 4 or more days this week: an ongoing exhibit. Show it once, on its first day, and say so.
+  // Open most days this week: an ongoing exhibit. Show it once, on its first day, and say so.
   // Exhibits often carry many tags (one had 8, Athletics among them), so they're filed under Arts.
-  const ongoing = inWindow.length >= 4;
+  const ongoing = inWindow.length >= ONGOING_DAYS;
   const c = ongoing ? 'Arts' : category(e);
   return (ongoing ? inWindow.slice(0, 1) : inWindow).map(i => {
     const start = stamp(i.start), end = i.end ? stamp(i.end) : '';
@@ -81,9 +82,7 @@ export async function fetchLocalist(cfg, { from, to, days = 8, fetchImpl = fetch
   const byId = new Map();
   for (let page = 1; page <= 10; page++) {
     const q = new URLSearchParams({ start: from, days: String(days), pp: '100', page: String(page) });
-    const res = await fetchImpl(`${cfg.api}?${q}`);
-    if (!res.ok) throw new Error(`${cfg.src} calendar: HTTP ${res.status}`);
-    const j = await res.json();
+    const j = await get(`${cfg.api}?${q}`, { fetchImpl, as: 'json' });
     // The API lists each day of a repeating event as its own entry: gather them under one event first.
     for (const { event } of j.events || []) {
       const had = byId.get(event.id);

@@ -118,3 +118,23 @@ test('Localist categories use whole words', () => {
   assert.equal(ut('Spring Recital', 'Music'), 'Music');
   assert.equal(ut('Longhorns vs. Baylor', 'Athletics'), 'Sports');
 });
+
+test('address lookup: exact when matched, zip center (approximate) otherwise, nothing outside the area', async () => {
+  const { makeLocator } = await import('./geocode.mjs');
+  const census = (x, y) => async () => ({ ok: true, json: async () => ({ result: { addressMatches: x == null ? [] : [{ coordinates: { x, y }, addressComponents: { zip: '90012' } }] } }) });
+  const zips = { '90027': [34.1, -118.29] };
+  const la = f => makeLocator({ zips, center: [34.0537, -118.2428], radius: 30, fetchImpl: f });
+  assert.deepEqual(await la(census(-118.2477, 34.057))('200 N Grand Ave, Los Angeles, CA 90012', '90012'), { lat: 34.057, lng: -118.2477, zip: '90012', approx: false });
+  assert.deepEqual(await la(census(null))('1 Nowhere St, Los Angeles, CA 90027', '90027'), { lat: 34.1, lng: -118.29, zip: '90027', approx: true });
+  assert.equal(await la(census(-117.37, 33.98))('3581 Mission Inn Ave, Riverside, CA 92501', '92501'), null); // Riverside: too far
+});
+
+test('fetching: network failures are retried, a site\'s own answer (404, 403) is not', async () => {
+  const { get } = await import('./http.mjs');
+  let calls = 0;
+  const flaky = async () => { if (++calls < 2) throw new TypeError('fetch failed'); return { ok: true, text: async () => 'ok' }; };
+  assert.equal(await get('https://calendar.usc.edu/x', { fetchImpl: flaky }), 'ok');
+  let asked = 0;
+  await assert.rejects(get('https://x.org/', { fetchImpl: async () => { asked++; return { ok: false, status: 403 }; } }), /HTTP 403/);
+  assert.equal(asked, 1);
+});

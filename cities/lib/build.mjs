@@ -4,13 +4,15 @@
 // the shared duplicate checks. Ticketmaster and SeatGeek are added for every city (skipped without keys).
 //
 // A city's build.mjs:  await runBuild({ CITY, DATA, parkingAt, sources: [['Name', ctx => fetch...], ...] })
-// ctx = { zips, areas, from, to, days } (dates are local, YYYY-MM-DD, `to` exclusive).
+// ctx = { zips, areas, from, to, days, locate } (dates are local, YYYY-MM-DD, `to` exclusive;
+// locate(address, zip) gives an exact location within the city's area, see geocode.mjs).
 import { readFile, writeFile } from 'node:fs/promises';
 import { dedupe } from '../../pipeline/lib/dedupe.mjs';
 import { localDay, addDays } from '../../pipeline/lib/time.mjs';
 import { fetchTicketmaster } from '../../pipeline/sources/ticketmaster.mjs';
 import { fetchSeatGeek } from '../../pipeline/sources/seatgeek.mjs';
 import { nearestZip } from './geo.mjs';
+import { makeLocator } from './geocode.mjs';
 
 export async function runBuild({ CITY, DATA, parkingAt, sources, sourceOf = e => e.src, days = 8, minEvents = 40, minSource = 10 }) {
   const readJson = async f => { try { return JSON.parse(await readFile(new URL(f, DATA), 'utf8')); } catch { return null; } };
@@ -19,7 +21,8 @@ export async function runBuild({ CITY, DATA, parkingAt, sources, sourceOf = e =>
   const before = { meta: await readJson('meta.json'), events: (await readJson('events.json')) || [] };
 
   const from = localDay(new Date(), CITY.timeZone), to = addDays(from, days);
-  const ctx = { zips, areas, from, to, days };
+  const locate = makeLocator({ zips, center: CITY.center, radius: CITY.zipRadius ?? CITY.radius });
+  const ctx = { zips, areas, from, to, days, locate };
   const where = { center: CITY.center, radius: CITY.radius, timeZone: CITY.timeZone };
   const all = [
     ...sources,

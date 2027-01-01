@@ -1,0 +1,12 @@
+{
+  "name": "broke-and-bored-los-angeles",
+  "private": true,
+  "type": "module",
+  "description": "Los Angeles events for Broke & Bored. Kept separate from the live NYC app until we add more cities.",
+  "scripts": {
+    "zips": "node ../lib/zips.mjs",
+    "build": "node build.mjs",
+    "test": "node --test test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

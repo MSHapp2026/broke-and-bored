@@ -10,9 +10,9 @@ await runBuild({
   CITY, DATA, parkingAt,
   sources: [
     ['Austin Public Library', () => fetchLibrary()],
-    ['City of Austin', ({ zips, from, to }) => fetchCityEvents({ zips, from, to })],
+    ['City of Austin', ({ from, to, locate }) => fetchCityEvents({ from, to, locate })],
     ['UT Austin', ({ from, to, days }) => fetchUtAustin({ from, to, days })],
-    ['Austin Farmers Markets', async ({ from, days, zips, areas }) => austinMarkets({ from, days, zips, areas })]
+    ['Austin Farmers Markets', ({ from, days, zips, areas, locate }) => austinMarkets({ from, days, zips, areas, locate })]
   ],
   // The city's two listings carry their section as src; count them under one source.
   sourceOf: e => e.src.startsWith('City of Austin') ? 'City of Austin' : e.src

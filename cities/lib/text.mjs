@@ -28,6 +28,10 @@ export function categorize(title, text = '', fallback = 'Learning') {
 export const priceText = s => String(s || '').split(/(?<=[.!?])\s+/)
   .filter(x => !/\b(fines?|fined|penalt\w*|citations?|tow(ed|ing)?|violations?|parking|vendors?|vending|booth|sponsor\w*)\b/i.test(x)).join(' ');
 
+// Open on this many days of the week we show: an ongoing exhibit, shown once (on its first day) and marked
+// "Ongoing". Fewer days (a tour on Thursday to Saturday) are listed on each day.
+export const ONGOING_DAYS = 5;
+
 // A description short enough for a card: at most 320 characters, cut at a word.
 export const shorten = (s, n = 320) => s.length > n ? s.slice(0, n - 3).replace(/\s\S*$/, '') + '…' : s;
 

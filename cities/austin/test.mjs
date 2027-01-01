@@ -68,24 +68,27 @@ test('city: description comes from the event box, not the site alerts', () => {
 
 test('city: events, races, assumed-free and farmers market listings', () => {
   const sec = ['parks', 'City of Austin Parks'];
+  const exact = { lat: 30.17512, lng: -97.78745, approx: false }, approx = { lat: 30.24, lng: -97.76, approx: true };
   const hike = cityEvent({ when: '2027-01-01T15:00:00Z', until: '', path: '/parks/events/hike', title: 'Guided Hike', venue: 'Park', zip: '78748' },
-    { summary: 'Start off 2027 outside!', body: 'Free and open to the public! No reservation is required.' }, sec, zips);
+    { summary: 'Start off 2027 outside!', body: 'Free and open to the public! No reservation is required.' }, sec, exact);
   assert.equal(hike.start, '2027-01-01T09:00'); assert.equal(hike.p, 0); assert.equal(hike.af, undefined);
   assert.equal(hike.c, 'Outdoors'); assert.doesNotMatch(hike.note, /Registration/);
-  assert.deepEqual([hike.lat, hike.lng], zips['78748']);
+  assert.deepEqual([hike.lat, hike.lng], [30.17512, -97.78745]); assert.doesNotMatch(hike.note, /approximate/);
   const ny = cityEvent({ when: '2027-01-01T00:00:00Z', until: '2027-01-01T06:30:00Z', path: '/ace/events/ny', title: "Austin's New Year", venue: 'Auditorium Shores', zip: '78704' },
-    { summary: 'Live music and fireworks.', body: 'ALERTS: Parking on the grass is a $250 parking fine.' }, ['ace', 'City of Austin Events'], zips);
+    { summary: 'Live music and fireworks.', body: 'ALERTS: Parking on the grass is a $250 parking fine.' }, ['ace', 'City of Austin Events'], approx);
+  assert.match(ny.note, /Location approximate/);
   assert.equal(ny.p, 0); assert.equal(ny.af, 1); assert.equal(ny.end, '2027-01-01T00:30');
   const race = cityEvent({ when: '2027-01-17T13:30:00Z', until: '', path: '/ace/events/half', title: 'Spurs Austin International Half', venue: 'Austin', zip: '78701' },
-    { summary: 'Half marathon.', body: 'Register online. Entry $120.' }, ['ace', 'City of Austin Events'], zips);
+    { summary: 'Half marathon.', body: 'Register online. Entry $120.' }, ['ace', 'City of Austin Events'], approx);
   assert.equal(race.p, 0); assert.match(race.note, /Free to watch/); assert.equal(race.af, undefined);
-  assert.equal(cityEvent({ when: '2027-01-02T13:00:00Z', until: '', path: '/ace/events/tfm', title: "Texas Farmers' Market", venue: 'Park', zip: '78723' }, { summary: '', body: '' }, ['ace', 'x'], zips), null);
-  assert.equal(cityEvent({ when: '2027-01-19T22:00:00Z', until: '', path: '/ace/events/c', title: 'Concert', venue: 'TBD', zip: '' }, { summary: '', body: '' }, ['ace', 'x'], zips), null);
+  assert.equal(cityEvent({ when: '2027-01-02T13:00:00Z', until: '', path: '/ace/events/tfm', title: "Texas Farmers' Market", venue: 'Park', zip: '78723' }, { summary: '', body: '' }, ['ace', 'x'], approx), null);
+  assert.equal(cityEvent({ when: '2027-01-05T22:00:00Z', until: '', path: '/ace/events/far', title: 'Far away', venue: 'Somewhere', zip: '' }, { summary: '', body: '' }, ['ace', 'x'], null), null); // not placed in the area
+  assert.equal(cityEvent({ when: '2027-01-19T22:00:00Z', until: '', path: '/ace/events/c', title: 'Concert', venue: 'TBD', zip: '' }, { summary: '', body: '' }, ['ace', 'x'], approx), null);
 });
 
 // --- Farmers markets -----------------------------------------------------------------------------
-test('farmers markets: the right days, holidays skipped, checked sources recorded', () => {
-  const ev = austinMarkets({ from: '2026-12-31', days: 8, zips, areas: { '78613': 'Cedar Park' } });
+test('farmers markets: the right days, holidays skipped, exact locations, checked sources recorded', async () => {
+  const ev = await austinMarkets({ from: '2026-12-31', days: 8, zips, areas: { '78613': 'Cedar Park' } });
   // Thu Dec 31 to Thu Jan 7: Sat Jan 2 (Bell, Sunset Valley) and Sun Jan 3 (Mueller); Jan 1 is a holiday but no market runs Fridays anyway.
   assert.deepEqual(ev.map(e => `${e.start} ${e.t}`).sort(), [
     "2027-01-02T09:00 SFC Farmers' Market at Sunset Valley",
@@ -94,7 +97,9 @@ test('farmers markets: the right days, holidays skipped, checked sources recorde
   ]);
   assert.equal(ev.find(e => /Bell/.test(e.t)).borough, 'Cedar Park');
   assert.match(ev.find(e => /Mueller/.test(e.t)).desc, /Sundays, 10 a\.m\. to 2 p\.m\./);
-  const xmas = austinMarkets({ from: '2027-12-25', days: 2, zips }); // Saturday Dec 25, 2027
+  const located = await austinMarkets({ from: '2027-01-03', days: 1, zips, locate: async () => ({ lat: 30.2985, lng: -97.7066, approx: false }) });
+  assert.deepEqual([located[0].lat, located[0].lng], [30.2985, -97.7066]); assert.doesNotMatch(located[0].note, /approximate/);
+  const xmas = await austinMarkets({ from: '2027-12-25', days: 2, zips }); // Saturday Dec 25, 2027
   assert.ok(!xmas.some(e => e.start.startsWith('2027-12-25')));
   for (const m of MARKETS) { assert.match(m.checked, /^\d{4}-\d\d-\d\d$/); assert.ok(m.source && m.url); }
 });

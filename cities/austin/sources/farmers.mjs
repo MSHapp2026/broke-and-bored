@@ -1,6 +1,6 @@
 // Austin-area farmers markets. Austin has no open dataset of markets, so this is a short list checked by
 // hand on each organizer's own website. Re-check it every few months: markets move and change hours.
-// Locations are the center of the market's zip code (approximate), until we add exact coordinates.
+// Locations come from each market's address (US Census geocoder) at build time.
 // The fields are described in ../../lib/markets.mjs.
 import { marketEvents } from '../../lib/markets.mjs';
 
@@ -22,4 +22,11 @@ export const MARKETS = [
   }
 ];
 
-export const austinMarkets = opts => marketEvents(MARKETS, { ...opts, src: 'Austin Farmers Markets', idPrefix: 'atx', town: 'Austin' });
+export async function austinMarkets({ locate, ...opts }) {
+  const placed = [];
+  for (const m of MARKETS) {
+    const where = locate ? await locate(`${m.address}, TX ${m.zip}`, m.zip) : null;
+    placed.push(where && !where.approx ? { ...m, at: [where.lat, where.lng] } : m);
+  }
+  return marketEvents(placed, { ...opts, src: 'Austin Farmers Markets', idPrefix: 'atx', town: 'Austin' });
+}
