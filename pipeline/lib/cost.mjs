@@ -21,10 +21,20 @@ export function parsePrice(text, { defaultFree = false } = {}) {
   // "Members free, non-members $15": the public pays the non-member price.
   const nonMember = t.match(/non-?members?[^$.]{0,20}\$(\d+(?:\.\d\d)?)/i);
   if (nonMember) return { p: num(nonMember[1]), note: 'Non-member price', est: false };
+  // "Adults $20, students $10, children free": an adult pays $20.
+  const adult = t.match(/\badults?\b[^$.;]{0,20}\$(\d+(?:\.\d\d)?)/i) || t.match(/\$(\d+(?:\.\d\d)?)[^$.;]{0,6}\b(?:for |per )?adults?\b/i);
+  if (adult && num(adult[1]) > 0) return { p: num(adult[1]), note: 'Adult price', est: false };
+  // "$0 - $7": free for some (children, residents), but most people pay the top of the range.
+  const range = t.match(/\$(\d+(?:\.\d\d)?)\s*(?:-|–|—|to)\s*\$?(\d+(?:\.\d\d)?)/i);
+  if (range && num(range[1]) === 0 && num(range[2]) > 0) return { p: num(range[2]), note: `Price range $0–$${num(range[2])}; free for some`, est: true };
   // "Admission: $10". Not when the words in between say it's free ("Free admission; parking $10").
   const labelled = t.match(/(?:admission|tickets?|ticket prices? (?:start at|from)|cost|fee|price)([^$.;]{0,40})\$(\d+(?:\.\d\d)?)/i);
   if (labelled && !/\bfree\b/i.test(labelled[1]) && !/\bfree (?:admission|entry)\b|\badmission is free\b/i.test(t)) return { p: num(labelled[2]), note: '', est: false };
-  if (/\bfree\b/i.test(t)) return { p: 0, note: '', est: false };
+  // "Free" counts only when it's about everyone's entry, not "children free", "free parking" or "free for members"
+  // when a price is also listed.
+  const freeForSome = /\b(?:children|kids?|youth|students?|seniors?|members?|infants?|toddlers?|babies|under \d+s?|ages? \d+ (?:and|&) (?:under|younger)|\d+ (?:and|&) under|residents?)\b[^$.;]{0,15}\bfree\b|\bfree\b[^$.;]{0,6}\b(?:for|to) (?:children|kids?|youth|students?|seniors?|members?|residents?)\b|\bfree (?:parking|wi-?fi|refreshments|snacks|food|drinks?|coffee|shuttle)\b/gi;
+  const rest = t.replace(freeForSome, ' ');
+  if (/\bfree\b/i.test(rest) || (!/\$\d/.test(t) && /\bfree\b/i.test(t))) return { p: 0, note: '', est: false };
   const any = t.match(/\$(\d+(?:\.\d\d)?)/);
   if (any) return { p: num(any[1]), note: 'Price read from the description', est: true };
   if (defaultFree) return { p: 0, note: '', est: false };

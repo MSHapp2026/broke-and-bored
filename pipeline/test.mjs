@@ -361,3 +361,15 @@ test('Ticketmaster asks for whole local days, winter and summer', () => {
   assert.equal(dayStartUTC('2027-03-14', 'America/New_York').toISOString(), '2027-03-14T05:00:00.000Z'); // clocks change that night
   assert.equal(dayStartUTC('2027-11-07', 'America/New_York').toISOString(), '2027-11-07T04:00:00.000Z');
 });
+
+test('prices: adults pay the adult price; "$0–$7" and "children free" are not free for everyone', () => {
+  assert.equal(parsePrice('Adults $20, students $10, children free').p, 20);
+  assert.equal(parsePrice('Children free, adults $12').p, 12);
+  assert.equal(parsePrice('$25 per adult, kids free').p, 25);
+  assert.equal(parsePrice('$0 - $7').p, 7);
+  assert.equal(parsePrice('Free for members, $15 general').p, 15);
+  assert.equal(parsePrice('Free parking. Tickets $30.').p, 30);
+  assert.equal(parsePrice('Kids under 5 free. Free event!').p, 0);
+  assert.equal(parsePrice('Free admission; parking $10').p, 0);
+  assert.equal(parsePrice('This event is free and open to the public').p, 0);
+});
